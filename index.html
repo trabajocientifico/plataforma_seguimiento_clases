@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguimiento Académico 2026-2</title>
+<meta name="description" content="Horario, asistencia y notas — semestre 2026-2">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<style>
+/* ============================================================
+   SEGUIMIENTO ACADÉMICO 2026-2
+   Horario · Asistencia · Notas
+   ============================================================ */
+
+/* ---------- Tokens ---------- */
+:root{
+  color-scheme:light;
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --surface-3:#eef2f8;
+  --ink:#0b0f19;
+  --ink-2:#4a5568;
+  --muted:#7b8494;
+  --line:#e4e8f0;
+  --line-2:#cbd3e1;
+  --ring:rgba(11,15,25,.08);
+
+  /* Paleta categórica — validada (all-pairs, ambos modos).
+     Cada marca lleva SIEMPRE etiqueta de texto: la separación CVD
+     está en la banda 6–8, legal solo con codificación secundaria. */
+  --s1:#2a78d6;  --s2:#eb6834;  --s3:#1baf7a;  --s4:#8e44ad;
+
+  /* Estado — nunca se reutilizan como serie; siempre con icono + texto */
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --good-bg:#e6f7e6; --warning-bg:#fdf3dc; --serious-bg:#fdeee7; --critical-bg:#fbe8e8;
+  --good-ink:#046b04; --warning-ink:#875c00; --serious-ink:#a4451c; --critical-ink:#a32020;
+
+  --brand:#2a78d6;
+  --brand-bg:#e8f1fc;
+  --brand-line:#bcd8f6;
+
+  --grid:#e4e8f0;
+  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
+  --sh-1:0 1px 2px rgba(11,15,25,.05);
+  --sh-2:0 1px 3px rgba(11,15,25,.06), 0 8px 20px -12px rgba(11,15,25,.18);
+  --sh-3:0 2px 6px rgba(11,15,25,.08), 0 24px 48px -24px rgba(11,15,25,.34);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d0f13;
+  --surface:#16181d;
+  --surface-2:#1c1f26;
+  --surface-3:#232730;
+  --ink:#f2f4f8;
+  --ink-2:#b8c0cd;
+  --muted:#8891a0;
+  --line:#272b33;
+  --line-2:#3a3f4a;
+  --ring:rgba(255,255,255,.10);
+
+  --s1:#3987e5;  --s2:#d95926;  --s3:#199e70;  --s4:#a95fc4;
+
+  --good-bg:#0f2a0f; --warning-bg:#2f2610; --serious-bg:#2e1d14; --critical-bg:#2c1414;
+  --good-ink:#5cc95c; --warning-ink:#f2c04a; --serious-ink:#f0a07d; --critical-ink:#ec6a6a;
+
+  --brand:#3987e5;
+  --brand-bg:#132335;
+  --brand-line:#28486d;
+
+  --grid:#272b33;
+  --sh-1:0 1px 2px rgba(0,0,0,.4);
+  --sh-2:0 1px 3px rgba(0,0,0,.5), 0 8px 20px -12px rgba(0,0,0,.7);
+  --sh-3:0 2px 6px rgba(0,0,0,.55), 0 24px 48px -24px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0; letter-spacing:-.015em}
+button{font-family:inherit; cursor:pointer; color:inherit}
+input,select,textarea{font-family:inherit}
+.hidden{display:none !important}
+.tnum{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Barra superior ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 20px; background:color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:11px; min-width:0}
+.brand .logo{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(140deg,var(--s1),var(--s4)); flex-shrink:0;
+}
+.brand h1{font-size:15.5px; font-weight:750; line-height:1.2}
+.brand span{font-size:11px; color:var(--muted); font-weight:650; text-transform:uppercase; letter-spacing:.07em}
+.top-actions{display:flex; align-items:center; gap:8px; flex-shrink:0}
+.week-chip{
+  font-size:12px; font-weight:700; color:var(--brand); background:var(--brand-bg);
+  padding:6px 12px; border-radius:999px; border:1px solid var(--brand-line); white-space:nowrap;
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  font-size:15px; display:grid;place-items:center; transition:.16s;
+}
+.icon-btn:hover{background:var(--surface-2); border-color:var(--line-2)}
+.icon-btn:focus-visible, .btn:focus-visible, .tab:focus-visible, input:focus-visible, select:focus-visible{
+  outline:2px solid var(--brand); outline-offset:2px;
+}
+
+/* ---------- Navegación ---------- */
+.nav{
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  padding:14px 20px 4px; max-width:1240px; margin:0 auto;
+}
+.nav-label{font-size:10.5px; font-weight:750; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); margin-right:2px}
+.btn{
+  border:1px solid transparent; border-radius:10px; padding:8px 13px; font-weight:650; font-size:13px;
+  display:inline-flex; align-items:center; gap:7px; transition:.16s; background:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{background:var(--surface); border-color:var(--line); color:var(--ink-2)}
+.btn-ghost:hover{background:var(--surface-2); border-color:var(--line-2); color:var(--ink)}
+.btn-primary{background:var(--brand); color:#fff; border-color:var(--brand)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-danger{background:var(--surface); color:var(--critical-ink); border-color:var(--line)}
+.btn-danger:hover{background:var(--critical-bg)}
+.btn-nav{background:var(--surface); border-color:var(--line); color:var(--ink-2)}
+.btn-nav:hover{border-color:var(--line-2); color:var(--ink)}
+.btn-nav.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.btn-class{background:var(--surface); border-color:var(--line); color:var(--ink-2)}
+.btn-class:hover{border-color:var(--line-2); color:var(--ink)}
+.btn-class .dot{width:9px;height:9px;border-radius:3px; flex-shrink:0}
+.btn-class.active{color:var(--ink); background:var(--surface-2); border-color:var(--line-2); box-shadow:inset 0 -2px 0 0 var(--dotc)}
+.btn-class small{opacity:.65; font-weight:600}
+.btn-print{margin-left:auto}
+
+/* ---------- Layout ---------- */
+.layout{max-width:1240px; margin:0 auto; padding:10px 20px 48px}
+.view{display:none}
+.view.active{display:block; animation:fade .22s ease}
+@keyframes fade{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
+.card{
+  background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--sh-1);
+  border:1px solid var(--line); padding:18px 20px;
+}
+.card + .card{margin-top:14px}
+.card-title{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+.card-title h2{font-size:15px; font-weight:750}
+.card-title .hint{font-size:12px; color:var(--muted); margin-left:auto; font-weight:500}
+
+/* ---------- Stat tiles ---------- */
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px; margin-bottom:14px}
+.tile{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:15px 17px; box-shadow:var(--sh-1); display:flex; flex-direction:column; min-height:112px;
+}
+.tile .lbl{font-size:10.5px; font-weight:750; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); display:flex; align-items:center; gap:6px}
+.tile .val{font-size:19px; font-weight:750; margin-top:7px; line-height:1.25; letter-spacing:-.02em}
+.tile .val.big{font-size:27px}
+.tile .sub{font-size:12px; color:var(--ink-2); margin-top:3px}
+.tile .foot{margin-top:auto; padding-top:10px}
+.bar{height:6px; background:var(--surface-3); border-radius:999px; overflow:hidden}
+.bar > i{display:block; height:100%; border-radius:999px; background:var(--brand); transition:width .5s ease}
+
+/* ---------- Cuadrícula de horario ---------- */
+.table-wrap{overflow-x:auto}
+.tt{display:grid; gap:5px; min-width:780px; grid-template-columns:54px repeat(5,minmax(130px,1fr))}
+.tt-corner{display:grid; place-items:center; font-size:10px; font-weight:750; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.tt-head{
+  display:grid; place-items:center; border-radius:var(--r-sm); font-weight:700; font-size:11.5px;
+  text-transform:uppercase; letter-spacing:.06em; background:var(--surface-2); color:var(--ink-2); padding:9px 0;
+  border:1px solid var(--line);
+}
+.tt-head.today{background:var(--brand); color:#fff; border-color:var(--brand)}
+.tt-head small{display:block; font-size:10px; font-weight:600; opacity:.72; letter-spacing:0; text-transform:none; margin-top:1px}
+.tt-hours{position:relative}
+.tt-hours .hh{
+  position:absolute; left:0; right:6px; text-align:right; font-size:10px; font-weight:650;
+  color:var(--muted); transform:translateY(-6px);
+}
+.tt-col{
+  position:relative; border-radius:var(--r); background:var(--surface-2);
+  border:1px solid var(--line); overflow:hidden;
+}
+.tt-col.today{background:var(--brand-bg); border-color:var(--brand-line)}
+.tt-col .line{position:absolute; left:0; right:0; border-top:1px solid var(--grid); pointer-events:none}
+.tt-block{
+  position:absolute; border-radius:var(--r-sm); color:#fff; padding:6px 8px; overflow:hidden;
+  cursor:pointer; display:flex; flex-direction:column; transition:.15s; text-align:left;
+  border:none; width:100%; box-shadow:var(--sh-1);
+}
+.tt-block:hover{filter:brightness(1.1); box-shadow:var(--sh-2); z-index:5}
+.tt-block .b-code{font-size:10px; font-weight:750; opacity:.9; letter-spacing:.03em}
+.tt-block .b-name{font-size:11.5px; font-weight:700; line-height:1.18; margin-top:1px}
+.tt-block .b-meta{font-size:9.5px; opacity:.9; margin-top:2px; line-height:1.25}
+.tt-block .b-time{font-size:9.5px; opacity:.88; margin-top:auto; font-weight:650; padding-top:3px}
+.tt-block.ahora{outline:2px solid var(--ink); outline-offset:1px}
+.now-line{position:absolute; left:0; right:0; height:0; border-top:2px solid var(--critical); z-index:6; pointer-events:none}
+.now-line::before{content:''; position:absolute; left:-1px; top:-4px; width:7px; height:7px; border-radius:50%; background:var(--critical)}
+.legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; align-items:center}
+.legend .lg{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:650; color:var(--ink-2)}
+.legend .sw{width:12px; height:12px; border-radius:4px; flex-shrink:0}
+
+/* ---------- Línea de tiempo del semestre ---------- */
+.timeline{display:flex; gap:3px; margin:2px 0 12px}
+.tl-seg{
+  flex:1; height:38px; border-radius:5px; position:relative; transition:.15s;
+  display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px;
+  font-size:9.5px; font-weight:700; color:var(--ink-2); border:none; background:var(--surface-3);
+}
+.tl-seg:hover{filter:brightness(.94); transform:scaleY(1.1)}
+.tl-seg.current{outline:2px solid var(--ink); outline-offset:1px; color:var(--ink); font-weight:800}
+.tl-seg.pasada{opacity:.45}
+.tl-seg .mk{position:absolute; top:3px; font-size:9px; line-height:1}
+.tl-cortes{display:flex; gap:10px; flex-wrap:wrap}
+.corte-pill{
+  flex:1; min-width:170px; border-radius:var(--r); padding:10px 14px; font-size:12.5px; font-weight:650;
+  display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+}
+.corte-pill .cdot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.corte-pill small{color:var(--muted); font-weight:600}
+
+/* ---------- Vista de clase ---------- */
+.hero{
+  border-radius:var(--r-xl); padding:22px 24px; color:#fff; position:relative; overflow:hidden;
+  box-shadow:var(--sh-2); margin-bottom:14px;
+}
+.hero h2{font-size:22px; font-weight:750; line-height:1.2}
+.hero .code-chip{
+  display:inline-block; margin-top:8px; font-size:11.5px; font-weight:700;
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+  padding:4px 11px; border-radius:999px;
+}
+.hero .h-meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.hero .h-meta span{
+  background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.26);
+  padding:6px 12px; border-radius:10px; font-size:12px; font-weight:600;
+}
+.hero .h-actions{margin-top:15px; display:flex; gap:8px; flex-wrap:wrap}
+.btn-white{background:#fff; color:#111; border-color:#fff}
+.btn-white:hover{filter:brightness(.94)}
+.btn-glass{background:rgba(255,255,255,.15); color:#fff; border-color:rgba(255,255,255,.38)}
+.btn-glass:hover{background:rgba(255,255,255,.25)}
+
+/* ---------- Pestañas internas ---------- */
+.tabs{display:flex; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.tab{
+  border:none; background:none; padding:10px 15px; font-size:13.5px; font-weight:650;
+  color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; transition:.15s;
+  display:inline-flex; align-items:center; gap:7px;
+}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink); border-bottom-color:var(--dotc, var(--brand))}
+.tab .cnt{font-size:11px; font-weight:700; background:var(--surface-3); color:var(--ink-2); padding:1px 7px; border-radius:999px}
+.tabpane{display:none}
+.tabpane.active{display:block}
+
+/* ---------- Tarjetas de corte ---------- */
+.cortes-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(238px,1fr)); gap:12px; margin-bottom:14px}
+.corte-card{
+  border-radius:var(--r-lg); padding:15px 17px; border:1px solid var(--line); background:var(--surface);
+  box-shadow:var(--sh-1); position:relative;
+}
+.corte-card .cc-top{display:flex; align-items:center; gap:9px; margin-bottom:8px}
+.corte-card .cc-num{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:750;font-size:12.5px; flex-shrink:0}
+.corte-card .cc-name{font-weight:750; font-size:14px}
+.corte-card .cc-range{font-size:11.5px; color:var(--muted); font-weight:600}
+.corte-card .cc-date{margin-top:4px; font-size:12.5px; color:var(--ink-2)}
+.corte-card .cc-date b{color:var(--ink); font-weight:700}
+.corte-card .cc-peso{position:absolute; right:14px; top:14px; font-size:11px; font-weight:750; color:var(--ink-2); background:var(--surface-3); padding:3px 9px; border-radius:999px}
+
+/* ---------- Tablas ---------- */
+table.tbl{width:100%; border-collapse:collapse}
+table.tbl th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+  padding:9px 11px; border-bottom:1px solid var(--line-2); font-weight:750; white-space:nowrap;
+  position:sticky; top:0; background:var(--surface); z-index:2;
+}
+table.tbl td{padding:9px 11px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle}
+table.tbl tbody tr:hover{background:var(--surface-2)}
+table.tbl tr.festivo td{opacity:.5}
+table.tbl tr.pasada td{color:var(--muted)}
+table.tbl tr.hoy td{background:var(--brand-bg)}
+table.tbl tr.hoy td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+table.tbl tr.dim{opacity:.3}
+table.tbl tr.hl td{background:var(--warning-bg)}
+.wk{display:inline-grid; place-items:center; width:27px;height:27px;border-radius:8px; font-weight:750; font-size:12px; background:var(--surface-3); color:var(--ink-2)}
+tr.hoy .wk{background:var(--brand); color:#fff}
+.nowrap{white-space:nowrap}
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:750; padding:3px 9px; border-radius:999px; white-space:nowrap; border:1px solid transparent}
+.badge.ok{background:var(--good-bg); color:var(--good-ink)}
+.badge.warn{background:var(--warning-bg); color:var(--warning-ink)}
+.badge.bad{background:var(--critical-bg); color:var(--critical-ink)}
+.badge.neutral{background:var(--surface-3); color:var(--ink-2)}
+.badge.brand{background:var(--brand-bg); color:var(--brand); border-color:var(--brand-line)}
+.tema{color:var(--ink-2); font-style:italic; cursor:text; border-radius:6px; padding:3px 6px; margin:-3px -6px; display:inline-block; min-width:90px}
+.tema:hover{background:var(--surface-3)}
+.tema.set{color:var(--ink); font-style:normal}
+.grade{font-weight:750; font-variant-numeric:tabular-nums}
+.grade.hi{color:var(--good-ink)} .grade.mid{color:var(--warning-ink)} .grade.low{color:var(--critical-ink)}
+.vacia{color:var(--muted); opacity:.6}
+
+/* ---------- Barra de herramientas ---------- */
+.toolbar{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.search{
+  display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--line);
+  border-radius:10px; padding:8px 12px; flex:1; min-width:190px; max-width:330px;
+}
+.search input{border:none; background:none; outline:none; font:inherit; width:100%; color:var(--ink); font-size:13px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0}
+.chip{font-size:12px; font-weight:650; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:5px 12px; color:var(--ink-2)}
+.chip b{color:var(--ink); font-variant-numeric:tabular-nums}
+.status-chip{font-size:11px; font-weight:750; padding:4px 11px; border-radius:999px; margin-left:auto; white-space:nowrap}
+.status-chip.demo{background:var(--warning-bg); color:var(--warning-ink)}
+.status-chip.live{background:var(--good-bg); color:var(--good-ink)}
+.status-chip.load{background:var(--brand-bg); color:var(--brand)}
+.status-chip.err{background:var(--critical-bg); color:var(--critical-ink)}
+.msg{padding:26px 18px; text-align:center; color:var(--muted); font-size:13px}
+.msg .big{font-size:28px; display:block; margin-bottom:10px}
+.msg b{color:var(--ink)}
+.note{
+  padding:11px 14px; margin-bottom:12px; background:var(--warning-bg);
+  border:1px solid color-mix(in srgb, var(--warning) 35%, transparent); border-radius:var(--r);
+  color:var(--ink-2); font-size:12.5px; line-height:1.55;
+}
+.note.info{background:var(--brand-bg); border-color:var(--brand-line)}
+
+/* ---------- Asistencia ---------- */
+.ses-picker{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
+.ses-picker select{
+  border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13px; font-weight:600;
+  background:var(--surface); color:var(--ink); outline:none; min-width:250px; flex:1; max-width:420px;
+}
+.att-row{display:flex; gap:2px}
+.att-btn{
+  width:34px; height:30px; border:1px solid var(--line); background:var(--surface); border-radius:7px;
+  font-size:13px; font-weight:700; display:grid; place-items:center; transition:.13s; color:var(--muted);
+}
+.att-btn:first-child{border-radius:7px 2px 2px 7px}
+.att-btn:last-child{border-radius:2px 7px 7px 2px}
+.att-btn:hover{border-color:var(--line-2); color:var(--ink)}
+.att-btn.on{color:#fff; border-color:transparent}
+.att-btn.on[data-v="P"]{background:var(--good)}
+.att-btn.on[data-v="T"]{background:var(--warning); color:#3a2a00}
+.att-btn.on[data-v="E"]{background:var(--serious)}
+.att-btn.on[data-v="A"]{background:var(--critical)}
+.att-legend{display:flex; gap:13px; flex-wrap:wrap; margin-bottom:12px}
+.att-legend .l{display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:650; color:var(--ink-2)}
+.att-legend .sw{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.stack{display:flex; gap:2px; height:9px; border-radius:3px; overflow:hidden; min-width:80px; background:var(--surface-3)}
+.stack > i{display:block; height:100%}
+.pct{font-weight:750; font-variant-numeric:tabular-nums; font-size:13px}
+
+/* ---------- Gráfica de distribución ---------- */
+.chart{margin-top:6px}
+.chart-title{font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:2px}
+.chart-sub{font-size:11.5px; color:var(--muted); margin-bottom:14px}
+.bars{display:flex; align-items:flex-end; gap:2px; height:132px; border-bottom:1px solid var(--line-2); padding-bottom:0}
+.bars .col{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; position:relative}
+.bars .col .v{font-size:11px; font-weight:750; color:var(--ink-2); margin-bottom:4px; font-variant-numeric:tabular-nums}
+.bars .col .b{width:62%; border-radius:4px 4px 0 0; background:var(--s1); transition:.35s; min-height:2px}
+.bars .col.zero .b{background:var(--surface-3)}
+.bars .col.fail .b{background:var(--critical)}
+.bars .col:hover .b{filter:brightness(1.12)}
+.bars-x{display:flex; gap:2px; margin-top:6px}
+.bars-x span{flex:1; text-align:center; font-size:10px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
+
+/* ---------- Pie ---------- */
+.foot{max-width:1240px; margin:0 auto; padding:6px 20px 30px; text-align:center; color:var(--muted); font-size:12px}
+.foot button{color:var(--brand); font-weight:650; background:none; border:none; font-size:12px; padding:0 3px}
+.foot button:hover{text-decoration:underline}
+
+/* ---------- Modal ---------- */
+.backdrop{
+  position:fixed; inset:0; background:rgba(8,11,17,.55); backdrop-filter:blur(4px);
+  display:flex; align-items:flex-start; justify-content:center; z-index:100; padding:26px 14px; overflow-y:auto;
+}
+.modal{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-xl);
+  max-width:880px; width:100%; box-shadow:var(--sh-3); animation:pop .2s ease;
+}
+@keyframes pop{from{opacity:0; transform:scale(.97) translateY(6px)}to{opacity:1; transform:none}}
+.modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16px; font-weight:750}
+.modal-body{padding:18px 20px; max-height:70vh; overflow-y:auto}
+.modal-foot{display:flex; gap:9px; justify-content:flex-end; padding:14px 20px; border-top:1px solid var(--line); flex-wrap:wrap}
+.sect{font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:.09em; color:var(--brand); margin:22px 0 10px}
+.sect:first-child{margin-top:0}
+.clase-edit{border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:11px; background:var(--surface-2)}
+.clase-edit h4{font-size:13px; font-weight:750; margin-bottom:11px; display:flex; align-items:center; gap:8px}
+.clase-edit h4 .dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.fgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px}
+.field label{display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.05em}
+.field input, .field select, .field textarea{
+  width:100%; border:1px solid var(--line); border-radius:9px; padding:8px 11px; font-size:13px;
+  background:var(--surface); color:var(--ink); transition:.15s; outline:none;
+}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-bg)}
+.field input[type=color]{height:38px; padding:3px; cursor:pointer}
+.field .help{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.45}
+.ses-label{display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.05em}
+.ses-row{display:grid; grid-template-columns:1.1fr .8fr .8fr 1fr 1.3fr 32px; gap:7px; align-items:center; margin-bottom:7px}
+.ses-row select, .ses-row input{
+  width:100%; border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:12.5px;
+  background:var(--surface); color:var(--ink); outline:none;
+}
+.ses-del{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--critical-ink); font-weight:750; display:grid;place-items:center; transition:.15s;
+}
+.ses-del:hover{background:var(--critical-bg)}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--ink); color:var(--bg); padding:11px 19px; border-radius:11px; font-size:13px; font-weight:600;
+  box-shadow:var(--sh-3); transition:transform .28s ease, opacity .28s ease; z-index:200; opacity:0; pointer-events:none;
+  max-width:calc(100vw - 32px); text-align:center;
+}
+#toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+
+/* ---------- Responsive ---------- */
+@media (max-width:760px){
+  .layout{padding:8px 13px 30px}
+  .nav{padding:12px 13px 4px}
+  .topbar{padding:10px 13px}
+  .brand h1{font-size:14px}
+  .btn-print{width:100%; justify-content:center; margin-left:0}
+  .hero{padding:18px}
+  .hero h2{font-size:19px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .ses-row{grid-template-columns:1fr 1fr}
+  .ses-del{grid-column:span 2; width:100%}
+  .tile .val{font-size:16px}
+  .tile .val.big{font-size:22px}
+}
+@media (max-width:420px){
+  .stats-grid{grid-template-columns:1fr}
+}
+
+/* ---------- Impresión ---------- */
+@media print{
+  :root{--surface:#fff; --bg:#fff; --ink:#000; --ink-2:#333; --line:#ccc}
+  .topbar, .nav, .foot, .no-print, #toast, .backdrop, .tabs{display:none !important}
+  body{background:#fff}
+  .card, .hero{box-shadow:none; border:1px solid #ccc; break-inside:avoid}
+  .hero{color:#000 !important; background:none !important; border-bottom:3px solid #000}
+  .hero .code-chip, .hero .h-meta span{background:none; border:1px solid #999; color:#000}
+  .layout{padding:0; max-width:none}
+  .view{display:none} .view.active{display:block}
+  .tabpane{display:block !important; break-before:page}
+  table.tbl th{position:static}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>Seguimiento Académico</h1>
+      <span id="topSemestre">Semestre 2026-2</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="week-chip" id="topWeek">Semana —</span>
+    <button class="icon-btn" id="btnTema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
+    <button class="icon-btn" id="btnConfig" title="Configuración" aria-label="Configuración">⚙️</button>
+  </div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Navegación principal"></nav>
+
+<main class="layout">
+  <section id="view-semana" class="view active">
+    <div class="stats-grid" id="tiles"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>Horario semanal</h2>
+        <span class="hint" id="ttHint"></span>
+      </div>
+      <div class="table-wrap"><div class="tt" id="tt"></div></div>
+      <div class="legend" id="ttLegend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>El semestre completo</h2>
+        <span class="hint" id="tlHint"></span>
+      </div>
+      <div class="timeline" id="timeline"></div>
+      <div class="tl-cortes" id="tlCortes"></div>
+    </div>
+  </section>
+
+  <section id="view-clase" class="view"></section>
+</main>
+
+<footer class="foot">
+  Datos guardados en este navegador ·
+  <button onclick="exportarTodo()">Descargar respaldo</button> ·
+  <button onclick="importarTodo()">Restaurar respaldo</button> ·
+  <button onclick="copiarEnlace()">Copiar enlace</button>
+</footer>
+
+<div class="backdrop hidden" id="configModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="modal-head">
+      <h3 id="cfgTitle">⚙️ Configuración</h3>
+      <button class="icon-btn" id="btnCerrarCfg" title="Cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body" id="configBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="btnReset">↺ Restablecer todo</button>
+      <button class="btn btn-primary" id="btnGuardarCfg">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileImport" accept="application/json" class="hidden">
+
+<script>
+/* ============================================================
+   1 · CONFIGURACIÓN BASE
+   ============================================================ */
+
+/* Documento publicado en la web (Archivo → Compartir → Publicar en la web).
+   Los `gid` identifican cada pestaña dentro de ese documento. */
+const DOC_PUB = "2PACX-1vR5x5cT2L1_Bo7Mfmc0G2a7VNfd_GDdW_W9v4kgsMKbu-STpe9f06cuMyMtl8VXQF32GoOyMar2wOpj";
+
+const CONFIG_BASE = {
+  semestre: {
+    nombre: "2026-2",
+    inicio: "2026-08-03",          // lunes
+    semanas: 17,
+    /* Festivos colombianos que caen dentro del semestre 2026-2 */
+    festivos: [
+      "2026-08-07",  // viernes — Batalla de Boyacá
+      "2026-08-17",  // lunes   — Asunción de la Virgen (trasladado)
+      "2026-10-12",  // lunes   — Día de la Raza
+      "2026-11-02",  // lunes   — Todos los Santos (trasladado)
+      "2026-11-16",  // lunes   — Independencia de Cartagena (trasladado)
+    ],
+  },
+  cortes: [
+    { numero: 1, semana: 7,  peso: 30, nombre: "Primer corte" },
+    { numero: 2, semana: 12, peso: 30, nombre: "Segundo corte" },
+    { numero: 3, semana: 17, peso: 40, nombre: "Tercer corte" },
+  ],
+  /* dia: 0=Lunes … 4=Viernes.  gid = pestaña del Google Sheet. */
+  clases: [
+    {
+      id: "c1", nombre: "PROFUNDIZACIÓN III", codigo: "171906",
+      color: "#2a78d6", colorDark: "#3987e5", gid: "1609078409",
+      sesiones: [
+        { dia: 0, horaInicio: "08:00", horaFin: "10:00", aula: "B21-1", grupo: "G.1 Teoría" },
+        { dia: 3, horaInicio: "06:00", horaFin: "08:00", aula: "B17-3", grupo: "G.1 Teoría" },
+      ],
+    },
+    {
+      id: "c2", nombre: "PROFUNDIZACIÓN I", codigo: "9706",
+      color: "#1baf7a", colorDark: "#199e70", gid: "0",
+      sesiones: [
+        { dia: 0, horaInicio: "12:00", horaFin: "14:00", aula: "B2-1", grupo: "G.2 Teoría" },
+        { dia: 2, horaInicio: "12:00", horaFin: "14:00", aula: "E7-1", grupo: "G.2 Teoría" },
+      ],
+    },
+    {
+      id: "c3", nombre: "PROFUNDIZACIÓN II", codigo: "171805",
+      color: "#eb6834", colorDark: "#d95926", gid: "1664418686",
+      sesiones: [
+        { dia: 2, horaInicio: "10:00", horaFin: "12:00", aula: "B12-3", grupo: "G.2 Teoría" },
+        { dia: 4, horaInicio: "12:00", horaFin: "14:00", aula: "B21-1", grupo: "G.2 Teoría" },
+      ],
+    },
+    {
+      id: "c4", nombre: "PRÁCTICA EMPRESARIAL", codigo: "171001",
+      color: "#8e44ad", colorDark: "#a95fc4", gid: "666039577",
+      sesiones: [
+        { dia: 0, horaInicio: "18:00", horaFin: "19:00", aula: "—", grupo: "G.1 Teoría" },
+      ],
+    },
+  ],
+  sheets: {
+    /* ID normal de la hoja (…/spreadsheets/d/<ID>/edit). Si se rellena, se usa
+       la vía gviz, que funciona sin problemas de CORS. Es la opción preferida. */
+    hojaId: "",
+    /* Identificador del documento publicado en la web (respaldo). */
+    docPub: DOC_PUB,
+  },
+  notaMinima: 3.0,
+  maxFallas: 3,
+};
+
+/* ============================================================
+   2 · UTILIDADES
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+const DIAS       = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DIAS_ABR   = ['LUN','MAR','MIÉ','JUE','VIE'];
+const MESES      = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_ABR  = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* Estados de asistencia — cada uno con icono + etiqueta (nunca solo color) */
+const ESTADOS = {
+  P: { icono:'✓', letra:'P', nombre:'Presente', color:'var(--good)'     },
+  T: { icono:'◔', letra:'T', nombre:'Tarde',    color:'var(--warning)'  },
+  E: { icono:'✎', letra:'E', nombre:'Excusa',   color:'var(--serious)'  },
+  A: { icono:'✕', letra:'A', nombre:'Falla',    color:'var(--critical)' },
+};
+const ORDEN_EST = ['P','T','E','A'];
+
+function parseISO(s){ const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); }
+function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function mismoDia(a, b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function esHoy(d){ return mismoDia(d, new Date()); }
+function esFestivo(d){ return CONFIG.semestre.festivos.includes(toISO(d)); }
+function diaSemana(d){ return d.getDay()===0 ? 6 : d.getDay()-1; }
+function fechaLarga(d){ return DIAS[diaSemana(d)] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
+function fechaCorta(d){ return d.getDate() + ' ' + MESES_ABR[d.getMonth()]; }
+function semanaInicio(n){ return addDays(parseISO(CONFIG.semestre.inicio), (n-1)*7); }
+function horaMin(h){ const [hh,mm] = String(h).split(':').map(Number); return (hh||0)*60 + (mm||0); }
+function minHora(m){ return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); }
+/* Fecha + hora exactas de una sesión */
+function fechaHora(f, hhmm){ const d = new Date(f); const [h,m] = String(hhmm).split(':').map(Number); d.setHours(h||0, m||0, 0, 0); return d; }
+
+function semanaActual(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dias = Math.round((hoy - parseISO(CONFIG.semestre.inicio)) / 86400000);
+  return Math.min(CONFIG.semestre.semanas, Math.max(1, Math.floor(dias/7) + 1));
+}
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ---- Color: garantiza texto blanco legible sobre cualquier color elegido ---- */
+function hexRGB(h){
+  h = String(h).replace('#','');
+  if(h.length === 3) h = h.split('').map(c=>c+c).join('');
+  const n = parseInt(h, 16) || 0;
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function rgbHex(r,g,b){
+  return '#' + [r,g,b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+function luminancia(hex){
+  return hexRGB(hex).map(v => { v/=255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); })
+    .reduce((a,v,i) => a + v * [.2126,.7152,.0722][i], 0);
+}
+function contrasteBlanco(hex){ return 1.05 / (luminancia(hex) + .05); }
+/* Oscurece progresivamente hasta que el texto blanco alcance 4.5:1 (WCAG AA) */
+function fondoParaTextoBlanco(hex){
+  let [r,g,b] = hexRGB(hex), out = hex, i = 0;
+  while(contrasteBlanco(out) < 4.5 && i++ < 24){
+    r *= .93; g *= .93; b *= .93;
+    out = rgbHex(r, g, b);
+  }
+  return out;
+}
+/* Color de identidad de la clase según el tema activo */
+function colorClase(cl){
+  return (temaActual() === 'dark' && cl.colorDark) ? cl.colorDark : cl.color;
+}
+function colorRelleno(cl){ return fondoParaTextoBlanco(colorClase(cl)); }
+
+/* ============================================================
+   3 · ALMACENAMIENTO
+   ============================================================ */
+const K_CFG   = 'seg2026_config_v3';
+const K_ASIST = 'seg2026_asistencia_v1';
+const K_DIARIO= 'seg2026_diario_v1';
+const K_ROSTER= 'seg2026_roster_v1';
+const K_TEMA  = 'seg2026_tema';
+
+function leer(key, porDefecto){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? porDefecto : v; }
+  catch(e){ return porDefecto; }
+}
+function escribir(key, valor){
+  try{ localStorage.setItem(key, JSON.stringify(valor)); return true; }
+  catch(e){ toast('⚠️ No se pudo guardar (almacenamiento lleno o bloqueado)'); return false; }
+}
+const clonar = o => JSON.parse(JSON.stringify(o));
+
+function cargarConfig(){
+  const base = clonar(CONFIG_BASE);
+  const saved = leer(K_CFG, null);
+  if(!saved) return base;
+  if(saved.semestre) Object.assign(base.semestre, saved.semestre);
+  if(Array.isArray(saved.cortes) && saved.cortes.length === base.cortes.length){
+    base.cortes = base.cortes.map((c, i) => Object.assign({}, c, saved.cortes[i]));
+  }
+  if(Array.isArray(saved.clases)){
+    /* Se emparejan por id, no por posición */
+    base.clases = base.clases.map(bc => {
+      const sc = saved.clases.find(x => x && x.id === bc.id);
+      if(!sc) return bc;
+      const m = Object.assign({}, bc, sc);
+      if(!Array.isArray(m.sesiones) || !m.sesiones.length) m.sesiones = bc.sesiones;
+      return m;
+    });
+  }
+  if(saved.sheets) Object.assign(base.sheets, saved.sheets);
+  if(typeof saved.notaMinima === 'number') base.notaMinima = saved.notaMinima;
+  if(typeof saved.maxFallas === 'number')  base.maxFallas  = saved.maxFallas;
+  return base;
+}
+
+let CONFIG = cargarConfig();
+let ASIST  = leer(K_ASIST, {});   // { claseId: { "AAAA-MM-DD#idx": { codigo: "P"|"T"|"E"|"A" } } }
+let DIARIO = leer(K_DIARIO, {});  // { claseId: { "AAAA-MM-DD#idx": "tema dictado" } }
+let ROSTER = leer(K_ROSTER, {});  // { claseId: { ts, alumnos:[{codigo,nombre,notas}] } }
+
+const guardarConfig = () => escribir(K_CFG, CONFIG);
+const guardarAsist  = () => escribir(K_ASIST, ASIST);
+const guardarDiario = () => escribir(K_DIARIO, DIARIO);
+
+/* ============================================================
+   4 · TEMA CLARO / OSCURO
+   ============================================================ */
+function temaActual(){ return document.documentElement.dataset.theme; }
+function aplicarTema(t){
+  document.documentElement.dataset.theme = t;
+  $('#btnTema').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#btnTema').title = t === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+}
+function alternarTema(){
+  const t = temaActual() === 'dark' ? 'light' : 'dark';
+  aplicarTema(t);
+  localStorage.setItem(K_TEMA, t);
+  refrescarVista();   // los colores de clase cambian de paso según el modo
+}
+(function initTema(){
+  const guardado = localStorage.getItem(K_TEMA);
+  const sistema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = guardado || sistema;
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if(!localStorage.getItem(K_TEMA)){ aplicarTema(e.matches ? 'dark' : 'light'); refrescarVista(); }
+  });
+})();
+
+/* ============================================================
+   5 · CALENDARIO DE SESIONES
+   ============================================================ */
+/* Todas las sesiones reales de una clase durante el semestre.
+   Devuelve { clase, sesion, si, semana, fecha, inicio, fin, festivo, key } */
+function sesionesDe(cl, incluirFestivos = false){
+  const out = [];
+  for(let w = 1; w <= CONFIG.semestre.semanas; w++){
+    cl.sesiones.forEach((s, si) => {
+      const fecha = addDays(semanaInicio(w), s.dia);
+      const festivo = esFestivo(fecha);
+      if(festivo && !incluirFestivos) return;
+      out.push({
+        clase: cl, sesion: s, si, semana: w, fecha, festivo,
+        inicio: fechaHora(fecha, s.horaInicio),
+        fin:    fechaHora(fecha, s.horaFin),
+        key:    toISO(fecha) + '#' + si,
+      });
+    });
+  }
+  return out.sort((a,b) => a.inicio - b.inicio);
+}
+
+/* Próxima sesión de cualquier clase, considerando la hora — no solo el día */
+function proximaSesion(){
+  const ahora = new Date();
+  let mejor = null;
+  CONFIG.clases.forEach(cl => {
+    sesionesDe(cl).forEach(x => {
+      if(x.fin <= ahora) return;                       // ya terminó
+      if(!mejor || x.inicio < mejor.inicio) mejor = x;
+    });
+  });
+  return mejor;
+}
+function sesionEnCurso(){
+  const ahora = new Date();
+  for(const cl of CONFIG.clases){
+    for(const x of sesionesDe(cl)){
+      if(x.inicio <= ahora && ahora < x.fin) return x;
+      if(x.inicio > ahora) break;
+    }
+  }
+  return null;
+}
+/* Semanas que cubre cada corte */
+function rangoCorte(numero){
+  const i = CONFIG.cortes.findIndex(c => c.numero === numero);
+  if(i < 0) return { desde: 1, hasta: CONFIG.semestre.semanas };
+  return { desde: i === 0 ? 1 : CONFIG.cortes[i-1].semana + 1, hasta: CONFIG.cortes[i].semana };
+}
+function corteDeSemana(w){
+  for(const c of CONFIG.cortes) if(w <= c.semana) return c;
+  return CONFIG.cortes[CONFIG.cortes.length - 1];
+}
+/* Última clase real de la semana del corte (retrocede si toda la semana es festiva) */
+function fechaEntrega(cl, corte){
+  for(let w = corte.semana; w >= 1; w--){
+    const dispo = sesionesDe(cl).filter(x => x.semana === w);
+    if(dispo.length) return dispo[dispo.length - 1];
+  }
+  return null;
+}
+/* Pesos normalizados de los cortes — funciona con cualquier cantidad */
+function pesos(){
+  const ps = CONFIG.cortes.map(c => Number(c.peso) || 0);
+  const total = ps.reduce((a,b) => a+b, 0) || 1;
+  return ps.map(p => p / total);
+}
+function definitiva(notas){
+  const p = pesos();
+  if(notas.length !== p.length || notas.some(n => n == null)) return null;
+  return Math.round(notas.reduce((a, n, i) => a + n * p[i], 0) * 100) / 100;
+}
+
+/* ============================================================
+   6 · NAVEGACIÓN
+   ============================================================ */
+let vistaActual = 'semana';
+let tabActual   = 'cronograma';
+let relojTimer  = null;
+
+function construirNav(){
+  const nav = $('#nav');
+  nav.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'nav-label'; lbl.textContent = 'Ver';
+  nav.appendChild(lbl);
+
+  const bSem = document.createElement('button');
+  bSem.className = 'btn btn-nav' + (vistaActual === 'semana' ? ' active' : '');
+  bSem.textContent = '🗓️ Mi horario';
+  bSem.dataset.vista = 'semana';
+  bSem.onclick = () => mostrarVista('semana');
+  nav.appendChild(bSem);
+
+  CONFIG.clases.forEach(cl => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-class' + (vistaActual === cl.id ? ' active' : '');
+    b.dataset.clase = cl.id;
+    b.style.setProperty('--dotc', colorClase(cl));
+    b.innerHTML = '<span class="dot" style="background:' + colorClase(cl) + '"></span>' +
+                  esc(cl.nombre) + ' <small>' + esc(cl.codigo) + '</small>';
+    b.onclick = () => mostrarVista(cl.id);
+    nav.appendChild(b);
+  });
+
+  const imp = document.createElement('button');
+  imp.className = 'btn btn-ghost btn-print no-print';
+  imp.textContent = '🖨️ Imprimir';
+  imp.onclick = () => window.print();
+  nav.appendChild(imp);
+}
+
+function mostrarVista(id, tab){
+  vistaActual = id;
+  if(tab) tabActual = tab;
+  const s = $('#view-semana'), c = $('#view-clase');
+  if(id === 'semana'){
+    c.classList.remove('active'); s.classList.add('active');
+    renderSemana();
+  }else{
+    s.classList.remove('active'); c.classList.add('active');
+    renderClase(id);
+  }
+  $$('#nav .btn').forEach(b => b.classList.toggle('active',
+    b.dataset.vista === id || b.dataset.clase === id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function refrescarVista(){
+  construirNav();
+  if(vistaActual === 'semana') renderSemana(); else renderClase(vistaActual);
+}
+
+/* ============================================================
+   7 · VISTA — HORARIO SEMANAL
+   ============================================================ */
+function renderSemana(){
+  renderTiles();
+  renderHorario();
+  renderTimeline();
+  $('#topWeek').textContent = 'Semana ' + semanaActual() + ' / ' + CONFIG.semestre.semanas;
+}
+
+function renderTiles(){
+  const sem   = semanaActual();
+  const total = CONFIG.semestre.semanas;
+  const prox  = proximaSesion();
+  const curso = sesionEnCurso();
+  const pctSem = Math.round(sem / total * 100);
+
+  /* Sesiones de esta semana */
+  const deEstaSemana = CONFIG.clases.flatMap(cl => sesionesDe(cl).filter(x => x.semana === sem));
+  const yaDictadas = deEstaSemana.filter(x => x.fin <= new Date()).length;
+
+  /* Estudiantes en riesgo por fallas, sumando todas las clases */
+  let enRiesgo = 0, conDatos = 0;
+  CONFIG.clases.forEach(cl => {
+    const alumnos = rosterDe(cl);
+    if(!alumnos.length) return;
+    conDatos++;
+    alumnos.forEach(a => {
+      const r = resumenAlumno(cl, a.codigo);
+      if(r.registradas && r.A > CONFIG.maxFallas) enRiesgo++;
+    });
+  });
+
+  let proxVal, proxSub;
+  if(curso){
+    proxVal = curso.clase.nombre;
+    proxSub = 'Termina a las ' + curso.sesion.horaFin + ' · ' + esc(curso.sesion.aula);
+  }else if(prox){
+    const d = prox.inicio - new Date();
+    const horas = Math.floor(d / 3600000);
+    const rel = esHoy(prox.fecha) ? 'Hoy' :
+                mismoDia(prox.fecha, addDays(new Date(),1)) ? 'Mañana' :
+                fechaLarga(prox.fecha);
+    proxVal = prox.clase.nombre;
+    proxSub = rel + ' · ' + prox.sesion.horaInicio + ' · ' + prox.sesion.aula +
+              (horas < 48 ? ' (en ' + (horas < 1 ? Math.max(1, Math.round(d/60000)) + ' min' : horas + ' h') + ')' : '');
+  }else{
+    proxVal = 'Semestre finalizado';
+    proxSub = '🎉 No quedan sesiones programadas';
+  }
+
+  const tiles = [
+    { lbl:'🗓️ Semana actual', val:'Semana ' + sem, big:true,
+      sub: fechaCorta(semanaInicio(sem)) + ' – ' + fechaCorta(addDays(semanaInicio(sem), 4)) + ' · ' + corteDeSemana(sem).nombre,
+      barra: pctSem },
+    { lbl: curso ? '🔴 Clase en curso' : '⏰ Próxima clase', val: proxVal, sub: proxSub },
+    { lbl:'📚 Sesiones esta semana', val: yaDictadas + ' / ' + deEstaSemana.length, big:true,
+      sub: deEstaSemana.length - yaDictadas === 0 ? 'Semana completada' : (deEstaSemana.length - yaDictadas) + ' por dictar',
+      barra: deEstaSemana.length ? Math.round(yaDictadas / deEstaSemana.length * 100) : 0 },
+    { lbl:'⚠️ Alertas por fallas', val: conDatos ? String(enRiesgo) : '—', big:true,
+      sub: !conDatos ? 'Carga las listas para ver alertas'
+         : enRiesgo === 0 ? 'Nadie supera ' + CONFIG.maxFallas + ' fallas'
+         : 'estudiante' + (enRiesgo === 1 ? '' : 's') + ' con más de ' + CONFIG.maxFallas + ' fallas' },
+  ];
+
+  $('#tiles').innerHTML = tiles.map(t => `
+    <div class="tile">
+      <div class="lbl">${t.lbl}</div>
+      <div class="val${t.big ? ' big' : ''}">${esc(t.val)}</div>
+      ${t.sub ? `<div class="sub">${esc(t.sub)}</div>` : ''}
+      ${t.barra != null ? `<div class="foot"><div class="bar"><i style="width:${t.barra}%"></i></div></div>` : ''}
+    </div>`).join('');
+}
+
+const PX_HORA = 56;
+
+function renderHorario(){
+  /* Rango horario ajustado a las sesiones reales, con un margen */
+  const todas = CONFIG.clases.flatMap(cl => cl.sesiones).filter(s => s.dia <= 4);
+  const desde = todas.length ? Math.floor(Math.min(...todas.map(s => horaMin(s.horaInicio))) / 60) - 1 : 6;
+  const hasta = todas.length ? Math.ceil(Math.max(...todas.map(s => horaMin(s.horaFin))) / 60) + 1 : 20;
+  const h0 = Math.max(0, desde), h1 = Math.min(24, hasta);
+  const alto = (h1 - h0) * PX_HORA;
+  const hoyDia = diaSemana(new Date());
+  const sem = semanaActual();
+  const y = m => (m - h0*60) / 60 * PX_HORA;
+
+  const tt = $('#tt');
+  let html = '<div class="tt-corner">Hora</div>';
+  for(let d = 0; d < 5; d++){
+    const f = addDays(semanaInicio(sem), d);
+    const fest = esFestivo(f);
+    html += `<div class="tt-head${d === hoyDia ? ' today' : ''}">${DIAS_ABR[d]}
+      <small>${fechaCorta(f)}${fest ? ' · festivo' : ''}</small></div>`;
+  }
+
+  /* Columna de horas */
+  html += `<div class="tt-hours" style="height:${alto}px">`;
+  /* Una etiqueta por línea de guía; la del borde inferior se omite para que no se recorte */
+  for(let h = h0; h < h1; h++) html += `<div class="hh" style="top:${y(h*60)}px">${h}:00</div>`;
+  html += '</div>';
+
+  /* Columnas de días */
+  for(let d = 0; d < 5; d++){
+    const f = addDays(semanaInicio(sem), d);
+    html += `<div class="tt-col${d === hoyDia ? ' today' : ''}" id="col-${d}" style="height:${alto}px"
+              ${esFestivo(f) ? 'data-festivo="1"' : ''}></div>`;
+  }
+  tt.innerHTML = html;
+
+  /* Guías horarias */
+  for(let d = 0; d < 5; d++){
+    const col = $('#col-' + d);
+    for(let h = h0 + 1; h < h1; h++){
+      const l = document.createElement('div');
+      l.className = 'line'; l.style.top = y(h*60) + 'px';
+      col.appendChild(l);
+    }
+  }
+
+  /* Bloques por día, repartiendo el ancho si se solapan */
+  const ahora = new Date();
+  for(let d = 0; d < 5; d++){
+    const col = $('#col-' + d);
+    const fechaCol = addDays(semanaInicio(sem), d);
+    const items = [];
+    CONFIG.clases.forEach(cl => cl.sesiones.forEach((s, si) => {
+      if(s.dia === d) items.push({ cl, s, si, ini: horaMin(s.horaInicio), fin: horaMin(s.horaFin) });
+    }));
+    items.sort((a,b) => a.ini - b.ini);
+
+    /* Asignación de carriles para solapamientos */
+    const carriles = [];
+    items.forEach(it => {
+      let k = carriles.findIndex(fin => fin <= it.ini);
+      if(k === -1){ k = carriles.length; carriles.push(it.fin); } else carriles[k] = it.fin;
+      it.carril = k;
+    });
+    const nCarriles = Math.max(1, carriles.length);
+
+    items.forEach(it => {
+      const enCurso = !esFestivo(fechaCol) &&
+                      fechaHora(fechaCol, it.s.horaInicio) <= ahora &&
+                      ahora < fechaHora(fechaCol, it.s.horaFin);
+      const b = document.createElement('button');
+      b.className = 'tt-block' + (enCurso ? ' ahora' : '');
+      b.style.background = colorRelleno(it.cl);
+      b.style.top    = y(it.ini) + 'px';
+      b.style.height = Math.max(30, y(it.fin) - y(it.ini) - 3) + 'px';
+      b.style.width  = `calc(${100 / nCarriles}% - 6px)`;
+      b.style.left   = `calc(${it.carril * 100 / nCarriles}% + 3px)`;
+      if(esFestivo(fechaCol)) b.style.opacity = '.42';
+      b.innerHTML = `
+        <span class="b-code">${esc(it.cl.codigo)}</span>
+        <span class="b-name">${esc(it.cl.nombre)}</span>
+        <span class="b-meta">${esc(it.s.grupo || '')} · ${esc(it.s.aula)}</span>
+        <span class="b-time">${esc(it.s.horaInicio)} – ${esc(it.s.horaFin)}</span>`;
+      b.title = 'Abrir ' + it.cl.nombre;
+      b.onclick = () => mostrarVista(it.cl.id);
+      col.appendChild(b);
+    });
+  }
+
+  /* Indicador de la hora actual */
+  if(hoyDia <= 4){
+    const m = ahora.getHours()*60 + ahora.getMinutes();
+    if(m >= h0*60 && m <= h1*60){
+      const l = document.createElement('div');
+      l.className = 'now-line'; l.style.top = y(m) + 'px';
+      l.title = 'Ahora: ' + minHora(m);
+      $('#col-' + hoyDia).appendChild(l);
+    }
+  }
+
+  $('#ttHint').textContent = 'Semana ' + sem + ' · clic en un bloque para abrir la clase';
+  $('#ttLegend').innerHTML = CONFIG.clases.map(cl =>
+    `<span class="lg"><span class="sw" style="background:${colorClase(cl)}"></span>${esc(cl.nombre)}</span>`
+  ).join('') + '<span class="lg" style="margin-left:auto"><span class="sw" style="background:var(--critical);border-radius:999px;width:8px;height:8px"></span>Hora actual</span>';
+
+  /* Refresca el indicador cada minuto */
+  clearInterval(relojTimer);
+  relojTimer = setInterval(() => { if(vistaActual === 'semana') renderHorario(); }, 60000);
+}
+
+function renderTimeline(){
+  const tl = $('#timeline');
+  const sem = semanaActual();
+  const marcas = {};
+  CONFIG.cortes.forEach(c => marcas[c.semana] = c);
+  const colorCorte = i => ['var(--s1)','var(--s4)','var(--s3)','var(--s2)'][i % 4];
+
+  tl.innerHTML = '';
+  for(let w = 1; w <= CONFIG.semestre.semanas; w++){
+    const corte = corteDeSemana(w);
+    const idx = CONFIG.cortes.findIndex(c => c.numero === corte.numero);
+    const ini = semanaInicio(w), fin = addDays(ini, 4);
+    const festivosSemana = CONFIG.semestre.festivos.filter(f => {
+      const d = parseISO(f); return d >= ini && d <= addDays(ini, 6);
+    });
+
+    const seg = document.createElement('button');
+    seg.className = 'tl-seg' + (w === sem ? ' current' : '') + (w < sem ? ' pasada' : '');
+    seg.style.background = `color-mix(in srgb, ${colorCorte(idx)} ${w === sem ? 42 : 24}%, var(--surface))`;
+    seg.textContent = w;
+    if(marcas[w]) seg.insertAdjacentHTML('afterbegin', '<span class="mk">📝</span>');
+    else if(festivosSemana.length) seg.insertAdjacentHTML('afterbegin', '<span class="mk">🏖️</span>');
+    seg.title = 'Semana ' + w + ' · ' + fechaCorta(ini) + ' – ' + fechaCorta(fin) +
+                ' · ' + corte.nombre +
+                (marcas[w] ? ' · Entrega de notas' : '') +
+                (festivosSemana.length ? ' · Festivo: ' + festivosSemana.map(f => fechaCorta(parseISO(f))).join(', ') : '');
+    tl.appendChild(seg);
+  }
+
+  $('#tlCortes').innerHTML = CONFIG.cortes.map((c, i) => {
+    const r = rangoCorte(c.numero);
+    return `<div class="corte-pill">
+      <span class="cdot" style="background:${colorCorte(i)}"></span>
+      <span>${esc(c.nombre)} <small>· semanas ${r.desde}–${r.hasta} · ${c.peso}%</small></span>
+    </div>`;
+  }).join('');
+
+  const ini = semanaInicio(1), fin = addDays(semanaInicio(CONFIG.semestre.semanas), 6);
+  $('#tlHint').textContent = CONFIG.semestre.semanas + ' semanas · ' + fechaCorta(ini) + ' → ' + fechaCorta(fin) +
+                             ' · ' + CONFIG.semestre.festivos.length + ' festivos';
+}
+
+/* ============================================================
+   8 · VISTA — CLASE
+   ============================================================ */
+function renderClase(id){
+  const cl = CONFIG.clases.find(c => c.id === id);
+  if(!cl){ mostrarVista('semana'); return; }
+  const sec = $('#view-clase');
+  const ses = sesionesDe(cl);
+  const ahora = new Date();
+  const dictadas = ses.filter(x => x.fin <= ahora).length;
+  const alumnos = rosterDe(cl);
+  const registradas = Object.keys(ASIST[cl.id] || {}).length;
+
+  const chips = cl.sesiones.map(s =>
+    `<span>${DIAS[s.dia]} ${esc(s.horaInicio)}–${esc(s.horaFin)} · ${esc(s.aula)}</span>`).join('');
+
+  sec.innerHTML = `
+    <div class="hero" style="background:${colorRelleno(cl)}">
+      <h2>${esc(cl.nombre)}</h2>
+      <span class="code-chip">Código ${esc(cl.codigo)}</span>
+      <div class="h-meta">
+        ${chips}
+        <span>${ses.length} sesiones · ${ses.length - dictadas} por dictar</span>
+        ${alumnos.length ? `<span>${alumnos.length} estudiantes</span>` : ''}
+      </div>
+      <div class="h-actions no-print">
+        <button class="btn btn-white" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn btn-glass" onclick="mostrarVista('semana')">← Mi horario</button>
+      </div>
+    </div>
+
+    <div class="tabs no-print" style="--dotc:${colorClase(cl)}">
+      <button class="tab" data-tab="cronograma">📆 Cronograma <span class="cnt">${ses.length}</span></button>
+      <button class="tab" data-tab="asistencia">✅ Asistencia <span class="cnt">${registradas}</span></button>
+      <button class="tab" data-tab="notas">📊 Notas</button>
+    </div>
+
+    <div class="tabpane" id="pane-cronograma"></div>
+    <div class="tabpane" id="pane-asistencia"></div>
+    <div class="tabpane" id="pane-notas"></div>
+  `;
+
+  $$('.tab', sec).forEach(t => t.onclick = () => activarTab(cl, t.dataset.tab));
+  activarTab(cl, tabActual);
+}
+
+function activarTab(cl, tab){
+  tabActual = tab;
+  $$('#view-clase .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $$('#view-clase .tabpane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
+  if(tab === 'cronograma') paneCronograma(cl);
+  if(tab === 'asistencia') paneAsistencia(cl);
+  if(tab === 'notas')      paneNotas(cl);
+}
+
+/* ---------- 8.1 Cronograma ---------- */
+function paneCronograma(cl){
+  const ahora = new Date();
+  const entregas = {};
+  CONFIG.cortes.forEach(c => {
+    const e = fechaEntrega(cl, c);
+    if(e) entregas[e.key] = c;
+  });
+
+  const cortesHtml = CONFIG.cortes.map((c, i) => {
+    const r = rangoCorte(c.numero);
+    const e = fechaEntrega(cl, c);
+    const col = ['var(--s1)','var(--s4)','var(--s3)','var(--s2)'][i % 4];
+    return `
+      <div class="corte-card">
+        <span class="cc-peso">${c.peso}%</span>
+        <div class="cc-top">
+          <span class="cc-num" style="background:${col}">${c.numero}</span>
+          <div>
+            <div class="cc-name">${esc(c.nombre)}</div>
+            <div class="cc-range">Semanas ${r.desde} – ${r.hasta}</div>
+          </div>
+        </div>
+        <div class="cc-date">📝 Entrega de notas:<br><b>${e ? fechaLarga(e.fecha) : 'sin sesiones'}</b>
+          ${e ? `<span style="color:var(--muted)"> · última clase de la semana ${e.semana}</span>` : ''}</div>
+      </div>`;
+  }).join('');
+
+  const filas = sesionesDe(cl, true).map(x => {
+    if(x.festivo){
+      return `<tr class="festivo">
+        <td><span class="wk">${x.semana}</span></td>
+        <td class="nowrap">${fechaLarga(x.fecha)}</td>
+        <td class="nowrap">${esc(x.sesion.horaInicio)} – ${esc(x.sesion.horaFin)}</td>
+        <td>${esc(x.sesion.aula)}</td>
+        <td>—</td>
+        <td><span class="badge neutral">🏖️ Festivo · sin clase</span></td>
+      </tr>`;
+    }
+    const hoy = esHoy(x.fecha);
+    const pasada = x.fin <= ahora;
+    const enCurso = x.inicio <= ahora && ahora < x.fin;
+    const tema = (DIARIO[cl.id] || {})[x.key] || '';
+    const marcadas = Object.keys((ASIST[cl.id] || {})[x.key] || {}).length;
+    const entrega = entregas[x.key];
+
+    const estado = [];
+    if(enCurso) estado.push('<span class="badge brand">🔴 En curso</span>');
+    else if(hoy) estado.push('<span class="badge brand">Hoy</span>');
+    if(entrega) estado.push(`<span class="badge warn">📝 Entrega ${esc(entrega.nombre)}</span>`);
+    if(marcadas) estado.push(`<span class="badge ok">✓ Asistencia (${marcadas})</span>`);
+    else if(pasada) estado.push('<span class="badge bad">✕ Sin pasar lista</span>');
+
+    return `<tr class="${hoy ? 'hoy' : pasada ? 'pasada' : ''}">
+      <td><span class="wk">${x.semana}</span></td>
+      <td class="nowrap">${fechaLarga(x.fecha)}</td>
+      <td class="nowrap">${esc(x.sesion.horaInicio)} – ${esc(x.sesion.horaFin)}</td>
+      <td>${esc(x.sesion.aula)}</td>
+      <td><span class="tema${tema ? ' set' : ''}" data-key="${x.key}" contenteditable="true"
+            data-ph="Anotar tema…">${esc(tema)}</span></td>
+      <td>${estado.join(' ') || '<span class="vacia">—</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  $('#pane-cronograma').innerHTML = `
+    <div class="cortes-grid">${cortesHtml}</div>
+    <div class="card">
+      <div class="card-title">
+        <h2>Cronograma completo</h2>
+        <span class="hint">clic en la columna <b>Tema</b> para escribir lo dictado</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>Sem</th><th>Fecha</th><th>Hora</th><th>Aula</th><th>Tema dictado</th><th>Estado</th>
+          </tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  /* Guardado del tema al salir del campo */
+  $$('#pane-cronograma .tema').forEach(el => {
+    if(!el.textContent.trim()) el.textContent = '';
+    el.addEventListener('focus', () => { if(el.textContent === 'Por definir') el.textContent = ''; });
+    el.addEventListener('blur', () => {
+      const v = el.textContent.trim();
+      DIARIO[cl.id] = DIARIO[cl.id] || {};
+      if(v) DIARIO[cl.id][el.dataset.key] = v; else delete DIARIO[cl.id][el.dataset.key];
+      guardarDiario();
+      el.classList.toggle('set', !!v);
+    });
+    el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
+  });
+}
+
+/* ---------- 8.2 Asistencia ---------- */
+function rosterDe(cl){
+  const r = ROSTER[cl.id];
+  return (r && Array.isArray(r.alumnos)) ? r.alumnos : [];
+}
+function marcasDe(cl, key){ return ((ASIST[cl.id] || {})[key]) || {}; }
+
+function marcar(cl, key, codigo, valor){
+  ASIST[cl.id] = ASIST[cl.id] || {};
+  ASIST[cl.id][key] = ASIST[cl.id][key] || {};
+  if(ASIST[cl.id][key][codigo] === valor) delete ASIST[cl.id][key][codigo];   // segundo clic = desmarcar
+  else ASIST[cl.id][key][codigo] = valor;
+  if(!Object.keys(ASIST[cl.id][key]).length) delete ASIST[cl.id][key];
+  guardarAsist();
+}
+
+/* Resumen de un estudiante en una clase */
+function resumenAlumno(cl, codigo){
+  const r = { P:0, T:0, E:0, A:0, registradas:0 };
+  const porFecha = ASIST[cl.id] || {};
+  Object.values(porFecha).forEach(m => {
+    const v = m[codigo];
+    if(v && r[v] != null){ r[v]++; r.registradas++; }
+  });
+  r.pct = r.registradas ? Math.round((r.P + r.T + r.E) / r.registradas * 100) : null;
+  return r;
+}
+
+let sesionSel = null;   // key de la sesión abierta en el panel de asistencia
+
+function paneAsistencia(cl){
+  const pane = $('#pane-asistencia');
+  const ses = sesionesDe(cl);
+  const alumnos = rosterDe(cl);
+
+  if(!ses.length){
+    pane.innerHTML = `<div class="card"><div class="msg"><span class="big">📭</span>
+      Esta clase no tiene sesiones programadas.</div></div>`;
+    return;
+  }
+
+  /* Sesión por defecto: la de hoy, la que está en curso, o la última ya dictada */
+  const ahora = new Date();
+  if(!sesionSel || !ses.some(x => x.key === sesionSel)){
+    const hoy = ses.find(x => esHoy(x.fecha));
+    const ultima = [...ses].reverse().find(x => x.inicio <= ahora);
+    sesionSel = (hoy || ultima || ses[0]).key;
+  }
+  const sel = ses.find(x => x.key === sesionSel);
+  const marcas = marcasDe(cl, sel.key);
+  const sinMarcar = alumnos.filter(a => !marcas[a.codigo]).length;
+
+  const opciones = ses.map(x => {
+    const n = Object.keys(marcasDe(cl, x.key)).length;
+    const et = esHoy(x.fecha) ? ' — HOY' : '';
+    return `<option value="${x.key}" ${x.key === sel.key ? 'selected' : ''}>
+      S${x.semana} · ${fechaLarga(x.fecha)} · ${x.sesion.horaInicio}${et} ${n ? '✓ ' + n : '(sin registrar)'}
+    </option>`;
+  }).join('');
+
+  const leyenda = ORDEN_EST.map(k =>
+    `<span class="l"><span class="sw" style="background:${ESTADOS[k].color}"></span>${ESTADOS[k].icono} ${ESTADOS[k].nombre}</span>`
+  ).join('');
+
+  let cuerpo;
+  if(!alumnos.length){
+    cuerpo = `<div class="msg"><span class="big">👥</span>
+      <b>Aún no hay lista de estudiantes para esta clase.</b><br><br>
+      Cárgala una vez y queda guardada en este navegador: podrás pasar lista incluso sin conexión.
+      <div class="toolbar" style="justify-content:center; margin-top:16px">
+        <button class="btn btn-primary" onclick="activarTab(CONFIG.clases.find(c=>c.id==='${cl.id}'),'notas')">Cargar desde Google Sheets</button>
+        <button class="btn btn-ghost" onclick="importarCSVClase('${cl.id}')">📄 Abrir un CSV</button>
+        <button class="btn btn-ghost" onclick="pegarCSVClase('${cl.id}')">📋 Pegar CSV</button>
+      </div>
+    </div>`;
+  }else{
+    const filas = alumnos.map((a, i) => {
+      const v = marcas[a.codigo];
+      const botones = ORDEN_EST.map(k =>
+        `<button class="att-btn${v === k ? ' on' : ''}" data-v="${k}" data-cod="${esc(a.codigo)}"
+           title="${ESTADOS[k].nombre}" aria-label="${ESTADOS[k].nombre} — ${esc(a.nombre)}">${ESTADOS[k].icono}</button>`
+      ).join('');
+      const r = resumenAlumno(cl, a.codigo);
+      return `<tr>
+        <td class="vacia tnum">${i+1}</td>
+        <td class="nowrap"><b>${esc(a.codigo)}</b></td>
+        <td>${esc(a.nombre)}</td>
+        <td><div class="att-row">${botones}</div></td>
+        <td class="nowrap">${r.A > 0 ? `<span class="badge ${r.A > CONFIG.maxFallas ? 'bad' : 'warn'}">✕ ${r.A} falla${r.A===1?'':'s'}</span>` : '<span class="vacia">—</span>'}</td>
+      </tr>`;
+    }).join('');
+
+    cuerpo = `
+      <div class="att-legend">${leyenda}</div>
+      <div class="toolbar no-print">
+        <button class="btn btn-ghost" id="btnTodosP">✓ Todos presentes</button>
+        <button class="btn btn-ghost" id="btnLimpiar">↺ Limpiar sesión</button>
+        <span class="chip" id="chipPend">${sinMarcar ? sinMarcar + ' sin marcar' : 'Todos marcados ✓'}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Código</th><th>Estudiante</th><th>Asistencia</th><th>Acumulado</th></tr></thead>
+          <tbody id="attBody">${filas}</tbody>
+        </table>
+      </div>`;
+  }
+
+  pane.innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        <h2>Pasar lista</h2>
+        <span class="hint">se guarda automáticamente · clic de nuevo para desmarcar</span>
+      </div>
+      <div class="ses-picker no-print">
+        <select id="selSesion" aria-label="Elegir sesión">${opciones}</select>
+        <button class="btn btn-ghost" id="btnPrev">← Anterior</button>
+        <button class="btn btn-ghost" id="btnNext">Siguiente →</button>
+      </div>
+      ${cuerpo}
+    </div>
+    <div class="card" id="resumenAsist"></div>`;
+
+  $('#selSesion').onchange = e => { sesionSel = e.target.value; paneAsistencia(cl); };
+  const i = ses.findIndex(x => x.key === sel.key);
+  $('#btnPrev').disabled = i <= 0;
+  $('#btnNext').disabled = i >= ses.length - 1;
+  $('#btnPrev').onclick = () => { sesionSel = ses[Math.max(0, i-1)].key; paneAsistencia(cl); };
+  $('#btnNext').onclick = () => { sesionSel = ses[Math.min(ses.length-1, i+1)].key; paneAsistencia(cl); };
+
+  if(alumnos.length){
+    $('#attBody').addEventListener('click', e => {
+      const b = e.target.closest('.att-btn');
+      if(!b) return;
+      marcar(cl, sel.key, b.dataset.cod, b.dataset.v);
+      paneAsistencia(cl);
+    });
+    $('#btnTodosP').onclick = () => {
+      ASIST[cl.id] = ASIST[cl.id] || {};
+      ASIST[cl.id][sel.key] = ASIST[cl.id][sel.key] || {};
+      alumnos.forEach(a => { if(!ASIST[cl.id][sel.key][a.codigo]) ASIST[cl.id][sel.key][a.codigo] = 'P'; });
+      guardarAsist(); paneAsistencia(cl);
+      toast('✓ Marcados los que faltaban como presentes');
+    };
+    $('#btnLimpiar').onclick = () => {
+      if(!confirm('¿Borrar la asistencia registrada de esta sesión?')) return;
+      if(ASIST[cl.id]) delete ASIST[cl.id][sel.key];
+      guardarAsist(); paneAsistencia(cl);
+      toast('↺ Sesión limpiada');
+    };
+  }
+
+  renderResumenAsistencia(cl);
+}
+
+function renderResumenAsistencia(cl){
+  const box = $('#resumenAsist');
+  const alumnos = rosterDe(cl);
+  const sesionesRegistradas = Object.keys(ASIST[cl.id] || {}).length;
+
+  if(!alumnos.length || !sesionesRegistradas){
+    box.innerHTML = `<div class="card-title"><h2>Resumen de asistencia</h2></div>
+      <div class="msg">Aún no hay sesiones registradas para resumir.</div>`;
+    return;
+  }
+
+  const filas = alumnos.map(a => {
+    const r = resumenAlumno(cl, a.codigo);
+    const riesgo = r.A > CONFIG.maxFallas;
+    const total = Math.max(1, r.registradas);
+    const seg = ORDEN_EST.filter(k => r[k] > 0)
+      .map(k => `<i style="background:${ESTADOS[k].color}; width:${r[k]/total*100}%" title="${ESTADOS[k].nombre}: ${r[k]}"></i>`).join('');
+    return `<tr data-text="${esc((a.codigo + ' ' + a.nombre).toLowerCase())}">
+      <td class="nowrap"><b>${esc(a.codigo)}</b></td>
+      <td>${esc(a.nombre)}</td>
+      <td><div class="stack" title="${ORDEN_EST.map(k => ESTADOS[k].nombre + ': ' + r[k]).join(' · ')}">${seg}</div></td>
+      <td class="tnum">${r.P}</td>
+      <td class="tnum">${r.T}</td>
+      <td class="tnum">${r.E}</td>
+      <td class="tnum"><b style="color:${r.A ? 'var(--critical-ink)' : 'inherit'}">${r.A}</b></td>
+      <td><span class="pct" style="color:${r.pct >= 80 ? 'var(--good-ink)' : r.pct >= 60 ? 'var(--warning-ink)' : 'var(--critical-ink)'}">${r.pct}%</span></td>
+      <td>${riesgo ? '<span class="badge bad">⚠️ Riesgo por fallas</span>' : '<span class="badge ok">✓ Al día</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  const enRiesgo = alumnos.filter(a => resumenAlumno(cl, a.codigo).A > CONFIG.maxFallas).length;
+  const promedio = Math.round(alumnos.reduce((s,a) => s + (resumenAlumno(cl, a.codigo).pct || 0), 0) / alumnos.length);
+
+  box.innerHTML = `
+    <div class="card-title">
+      <h2>Resumen de asistencia</h2>
+      <span class="hint">${sesionesRegistradas === 1 ? '1 sesión registrada' : sesionesRegistradas + ' sesiones registradas'}</span>
+    </div>
+    <div class="att-legend">${ORDEN_EST.map(k =>
+      `<span class="l"><span class="sw" style="background:${ESTADOS[k].color}"></span>${ESTADOS[k].icono} ${ESTADOS[k].nombre}</span>`).join('')}</div>
+    <div class="chips">
+      <span class="chip">👥 <b>${alumnos.length}</b> estudiantes</span>
+      <span class="chip">📈 Asistencia media: <b>${promedio}%</b></span>
+      <span class="chip">⚠️ En riesgo: <b>${enRiesgo}</b> (más de ${CONFIG.maxFallas} fallas)</span>
+      <button class="btn btn-ghost no-print" onclick="exportarAsistencia('${cl.id}')">⬇️ Exportar CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>Código</th><th>Estudiante</th><th>Distribución</th>
+          <th title="Presente">P</th><th title="Tarde">T</th><th title="Excusa">E</th><th title="Falla">A</th>
+          <th>% Asist.</th><th>Estado</th>
+        </tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- 8.3 Notas ----------
+
+   Tres vías de carga, en este orden:
+
+   1. gviz + JSONP  — necesita el ID normal de la hoja (…/spreadsheets/d/<ID>/edit)
+      y que esté compartida como «Cualquiera con el enlace puede ver».
+      Al cargarse con una etiqueta <script> no pasa por CORS: funciona incluso
+      abriendo el archivo con doble clic (file://).
+
+   2. CSV publicado — el enlace …/d/e/2PACX-…/pub?output=csv responde con una
+      redirección 307 que NO trae cabecera Access-Control-Allow-Origin, así que
+      el navegador bloquea fetch(). Se intenta igual por si Google lo corrige,
+      pero hoy solo sirve como respaldo.
+
+   3. Importación manual — pegar o abrir el CSV descargado de la hoja.
+      Siempre funciona, incluso sin conexión.
+*/
+function urlCSV(cl){
+  const doc = (CONFIG.sheets.docPub || '').trim();
+  if(!doc || !cl.gid) return null;
+  return 'https://docs.google.com/spreadsheets/d/e/' + encodeURIComponent(doc) +
+         '/pub?gid=' + encodeURIComponent(cl.gid) + '&single=true&output=csv&_=' + Date.now();
+}
+
+/* Parser CSV conforme a RFC 4180 (comillas, comas y saltos dentro del campo) */
+function parseCSV(texto){
+  const filas = []; let campo = '', fila = [], enComillas = false;
+  const t = texto.replace(/^﻿/, '');
+  for(let i = 0; i < t.length; i++){
+    const c = t[i];
+    if(enComillas){
+      if(c === '"'){
+        if(t[i+1] === '"'){ campo += '"'; i++; }
+        else enComillas = false;
+      } else campo += c;
+    }else{
+      if(c === '"') enComillas = true;
+      else if(c === ','){ fila.push(campo); campo = ''; }
+      else if(c === '\n'){ fila.push(campo); filas.push(fila); fila = []; campo = ''; }
+      else if(c !== '\r') campo += c;
+    }
+  }
+  if(campo !== '' || fila.length){ fila.push(campo); filas.push(fila); }
+  return filas.filter(f => f.some(v => String(v).trim() !== ''));
+}
+
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+/* Detecta las columnas sea cual sea el encabezado: CÓDIGO/Cod, C1/Nota 1/Corte 1, … */
+function detectarColumnas(cabecera){
+  const idx = { codigo: -1, nombre: -1, notas: [-1, -1, -1] };
+  cabecera.forEach((raw, i) => {
+    const n = norm(raw);
+    if(!n || /^n[o°º]?\.?$/.test(n)) return;           // columna "No."
+    if(/def/.test(n)) return;                           // "DEFINITIVA" se recalcula
+    if(idx.codigo === -1 && /cod/.test(n)){ idx.codigo = i; return; }
+    if(idx.nombre === -1 && /(nom|estud|alum|apell)/.test(n)){ idx.nombre = i; return; }
+    const m = n.match(/(?:^c|nota|corte|parcial|^n)\s*0*([1-9])/);
+    if(m){
+      const k = Number(m[1]) - 1;
+      if(k >= 0 && k < 3 && idx.notas[k] === -1) idx.notas[k] = i;
+    }
+  });
+  return idx;
+}
+function numeroNota(v){
+  const s = String(v ?? '').trim();
+  if(!s) return null;
+  const n = Number(s.replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+/* Convierte una matriz de texto (cabecera + filas) en la lista de estudiantes.
+   Si la primera fila no sirve como cabecera, prueba con la segunda. */
+function normalizarAlumnos(filas){
+  if(!filas || filas.length < 2) throw new Error('La hoja no tiene datos.');
+  let cab = 0, idx = detectarColumnas(filas[0]);
+  if(idx.codigo === -1 && filas.length > 2){ cab = 1; idx = detectarColumnas(filas[1]); }
+  if(idx.codigo === -1)
+    throw new Error('No encontré la columna de código. Encabezados leídos: ' + filas[0].join(' | '));
+
+  return filas.slice(cab + 1)
+    .filter(f => String(f[idx.codigo] ?? '').trim() !== '')
+    .map(f => ({
+      codigo: String(f[idx.codigo]).trim(),
+      nombre: idx.nombre >= 0 ? String(f[idx.nombre] ?? '').trim() : '',
+      notas:  idx.notas.map(i => i >= 0 ? numeroNota(f[i]) : null),
+    }));
+}
+
+function guardarRoster(cl, alumnos, origen){
+  if(!alumnos.length) throw new Error('No se encontró ningún estudiante en la hoja.');
+  ROSTER[cl.id] = { ts: Date.now(), alumnos, origen };
+  escribir(K_ROSTER, ROSTER);
+  return alumnos;
+}
+
+/* --- Vía 1: gviz por JSONP (inmune a CORS) --- */
+function cargarGviz(cl){
+  const id = (CONFIG.sheets.hojaId || '').trim();
+  return new Promise((resolve, reject) => {
+    const cb = 'gviz_' + cl.id + '_' + Date.now().toString(36);
+    const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id) +
+                '/gviz/tq?tqx=' + encodeURIComponent('out:json;responseHandler:' + cb) +
+                (cl.gid ? '&gid=' + encodeURIComponent(cl.gid) : '');
+    const s = document.createElement('script');
+    let hecho = false;
+    const limpiar = () => {
+      if(hecho) return; hecho = true;
+      clearTimeout(temporizador);
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+      s.remove();
+    };
+    const temporizador = setTimeout(() => {
+      limpiar();
+      reject(new Error('La hoja no respondió en 15 s. Revisa el ID y que esté compartida con «Cualquiera con el enlace».'));
+    }, 15000);
+
+    window[cb] = resp => {
+      limpiar();
+      try{
+        if(!resp || resp.status === 'error')
+          throw new Error(resp?.errors?.[0]?.detailed_message || resp?.errors?.[0]?.message || 'La hoja no está accesible.');
+        const cols = resp.table.cols.map(c => c.label || c.id || '');
+        const filas = resp.table.rows.map(r =>
+          (r.c || []).map(celda => celda == null ? '' : String(celda.f ?? celda.v ?? '')));
+        /* gviz suele consumir la primera fila como cabecera; si no, va incluida */
+        resolve(guardarRoster(cl, normalizarAlumnos([cols, ...filas]), 'gviz'));
+      }catch(err){ reject(err); }
+    };
+
+    s.src = url;
+    s.onerror = () => { limpiar(); reject(new Error('No se pudo contactar con Google Sheets.')); };
+    document.head.appendChild(s);
+  });
+}
+
+/* --- Vía 2: CSV publicado (hoy bloqueado por CORS en la redirección de Google) --- */
+async function cargarCSVPublicado(cl){
+  const url = urlCSV(cl);
+  if(!url) throw new Error('Falta el documento publicado o el gid de la pestaña (⚙️ Configuración).');
+  let res;
+  try{
+    res = await fetch(url, { cache: 'no-store' });
+  }catch(e){
+    throw new Error('El navegador bloqueó la lectura del CSV publicado (Google redirige sin cabecera CORS). ' +
+                    'Usa el ID normal de la hoja en ⚙️ Configuración, o importa el CSV manualmente.');
+  }
+  if(!res.ok) throw new Error('Google respondió ' + res.status + '. ¿La hoja sigue publicada en la web?');
+  return guardarRoster(cl, normalizarAlumnos(parseCSV(await res.text())), 'csv');
+}
+
+async function cargarDesdeSheet(cl){
+  if((CONFIG.sheets.hojaId || '').trim()) return cargarGviz(cl);
+  return cargarCSVPublicado(cl);
+}
+
+/* --- Vía 3: importación manual de CSV --- */
+function importarCSVClase(claseId){
+  const cl = CONFIG.clases.find(c => c.id === claseId);
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.csv,text/csv,text/plain';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if(!f) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      try{
+        const alumnos = guardarRoster(cl, normalizarAlumnos(parseCSV(lector.result)), 'archivo');
+        toast('✅ ' + alumnos.length + ' estudiantes importados');
+        activarTab(cl, tabActual);   // repinta la pestaña que esté abierta
+      }catch(err){ toast('⚠️ ' + err.message); }
+    };
+    lector.readAsText(f, 'utf-8');
+  };
+  inp.click();
+}
+
+function pegarCSVClase(claseId){
+  const cl = CONFIG.clases.find(c => c.id === claseId);
+  const texto = prompt('Pega aquí el contenido del CSV (incluida la fila de encabezados):');
+  if(!texto) return;
+  try{
+    const alumnos = guardarRoster(cl, normalizarAlumnos(parseCSV(texto)), 'pegado');
+    toast('✅ ' + alumnos.length + ' estudiantes cargados');
+    activarTab(cl, tabActual);
+  }catch(err){ toast('⚠️ ' + err.message); }
+}
+
+function paneNotas(cl){
+  const pane = $('#pane-notas');
+  const cache = ROSTER[cl.id];
+  pane.innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        <h2>Notas — ${esc(cl.nombre)}</h2>
+        <span class="status-chip load" id="stNotas">Cargando…</span>
+      </div>
+      <div id="notasArea"><div class="msg"><span class="big">⏳</span>Consultando Google Sheets…</div></div>
+    </div>`;
+
+  /* Se pinta primero la caché (respuesta inmediata) y luego se actualiza */
+  if(cache && cache.alumnos.length) pintarNotas(cl, cache.alumnos, cache.ts, true);
+
+  cargarDesdeSheet(cl)
+    .then(alumnos => pintarNotas(cl, alumnos, Date.now(), false))
+    .catch(err => {
+      const st = $('#stNotas');
+      if(cache && cache.alumnos.length){
+        if(st){ st.className = 'status-chip warn demo'; st.textContent = 'Mostrando copia guardada'; }
+        toast('⚠️ Sin conexión con la hoja: ' + err.message);
+        return;
+      }
+      if(st){ st.className = 'status-chip err'; st.textContent = 'Sin conexión con la hoja'; }
+      const area = $('#notasArea');
+      if(area) area.innerHTML = `
+        <div class="msg" style="text-align:left; padding:20px 4px">
+          <span class="big" style="text-align:center">⚠️</span>
+          <b>No se pudo leer la hoja automáticamente.</b>
+          <p style="margin:14px 0 6px"><b>Opción recomendada — conexión automática</b><br>
+          En ⚙️ Configuración pega el <b>ID normal</b> de tu hoja: es la parte larga de la URL que ves
+          al abrirla para editar, entre <code>/spreadsheets/d/</code> y <code>/edit</code>.
+          Comparte además la hoja como <b>«Cualquiera con el enlace · Lector»</b>.
+          Con eso las notas se actualizan solas cada vez que abras esta página.</p>
+          <p style="margin:14px 0 6px"><b>Opción manual — siempre funciona</b><br>
+          En la hoja: <b>Archivo → Descargar → CSV</b>, y luego usa los botones de abajo.</p>
+          <div class="toolbar" style="justify-content:center; margin-top:16px">
+            <button class="btn btn-primary" onclick="abrirConfig()">⚙️ Configurar el ID de la hoja</button>
+            <button class="btn btn-ghost" onclick="importarCSVClase('${cl.id}')">📄 Abrir un CSV</button>
+            <button class="btn btn-ghost" onclick="pegarCSVClase('${cl.id}')">📋 Pegar CSV</button>
+          </div>
+          <small style="display:block; margin-top:16px; color:var(--muted)">${esc(err.message)}</small>
+        </div>`;
+    });
+}
+
+function pintarNotas(cl, alumnos, ts, esCache){
+  if(!$('#notasArea')) return;   // la pestaña de notas no está abierta
+  const st = $('#stNotas');
+  if(st){
+    const origen = (ROSTER[cl.id] || {}).origen;
+    const nombreOrigen = { gviz:'Google Sheets ✓', csv:'Google Sheets ✓', archivo:'CSV importado ✓', pegado:'CSV pegado ✓' };
+    st.className = 'status-chip ' + (esCache ? 'load' : 'live');
+    st.textContent = esCache ? 'Copia guardada · actualizando…' : (nombreOrigen[origen] || 'Cargado ✓');
+    st.title = 'Última lectura: ' + new Date(ts).toLocaleString('es-CO');
+  }
+
+  const p = pesos();
+  const conDef = alumnos.map(a => ({ ...a, def: definitiva(a.notas) }));
+  const defs = conDef.map(a => a.def).filter(d => d != null);
+  const prom = defs.length ? (defs.reduce((a,b) => a+b, 0) / defs.length).toFixed(2) : '—';
+  const aprob = defs.filter(d => d >= CONFIG.notaMinima).length;
+  const sinNotas = conDef.filter(a => a.notas.every(n => n == null)).length;
+
+  const encabezados = CONFIG.cortes.map((c, i) =>
+    `<th title="${esc(c.nombre)} · ${Math.round(p[i]*100)}%">C${c.numero} <span style="font-weight:600;opacity:.65">${Math.round(p[i]*100)}%</span></th>`
+  ).join('');
+
+  const filas = conDef.map((a, i) => `
+    <tr data-text="${esc((a.codigo + ' ' + a.nombre).toLowerCase())}">
+      <td class="vacia tnum">${i+1}</td>
+      <td class="nowrap"><b>${esc(a.codigo)}</b></td>
+      <td>${esc(a.nombre)}</td>
+      ${a.notas.map(n => `<td>${celdaNota(n)}</td>`).join('')}
+      <td class="grade" style="font-size:14px">${a.def != null ? a.def.toFixed(2) : '<span class="vacia">—</span>'}</td>
+      <td>${a.def == null ? '<span class="vacia">—</span>'
+            : a.def >= CONFIG.notaMinima
+              ? '<span class="badge ok">✓ Aprobado</span>'
+              : '<span class="badge bad">✕ No aprobado</span>'}</td>
+    </tr>`).join('');
+
+  $('#notasArea').innerHTML = `
+    ${sinNotas === alumnos.length ? `<div class="note info">
+       📋 La lista de <b>${alumnos.length} estudiantes</b> se cargó correctamente, pero las notas
+       aún están vacías en la hoja. Escríbelas en las columnas <b>C1, C2, C3</b> y vuelve a abrir esta pestaña.
+     </div>` : ''}
+    <div class="toolbar no-print">
+      <div class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="buscarNotas" type="text" placeholder="Buscar por código o nombre…" autocomplete="off" aria-label="Buscar estudiante">
+      </div>
+      <button class="btn btn-ghost" onclick="paneNotas(CONFIG.clases.find(c=>c.id==='${cl.id}'))">↻ Actualizar</button>
+      <button class="btn btn-ghost" onclick="importarCSVClase('${cl.id}')" title="Cargar un CSV descargado de la hoja">📄 Importar CSV</button>
+      <button class="btn btn-ghost" onclick="exportarNotas('${cl.id}')">⬇️ Exportar CSV</button>
+    </div>
+    <div class="chips">
+      <span class="chip">👥 <b>${alumnos.length}</b> estudiantes</span>
+      <span class="chip">📈 Promedio: <b>${prom}</b></span>
+      <span class="chip">✅ Aprobados: <b>${aprob}</b> / ${defs.length || 0}</span>
+      <span class="chip">📉 Reprobados: <b>${defs.length - aprob}</b></span>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>#</th><th>Código</th><th>Estudiante</th>${encabezados}<th>Definitiva</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="notasBody">${filas || '<tr><td colspan="9" class="msg">Sin estudiantes en la hoja.</td></tr>'}</tbody>
+      </table>
+    </div>
+    ${defs.length ? graficoDistribucion(defs) : ''}`;
+
+  const buscar = $('#buscarNotas');
+  if(buscar) buscar.addEventListener('input', () => {
+    const q = buscar.value.trim().toLowerCase();
+    $$('#notasBody tr').forEach(tr => {
+      if(!q){ tr.classList.remove('hl','dim'); return; }
+      const hit = (tr.dataset.text || '').includes(q);
+      tr.classList.toggle('hl', hit);
+      tr.classList.toggle('dim', !hit);
+    });
+  });
+}
+
+function celdaNota(n){
+  if(n == null) return '<span class="vacia">—</span>';
+  const c = n >= 3.5 ? 'hi' : n >= CONFIG.notaMinima ? 'mid' : 'low';
+  return `<span class="grade ${c}">${n.toFixed(1)}</span>`;
+}
+
+/* Distribución de definitivas — una sola serie, sin leyenda: el título la nombra */
+function graficoDistribucion(defs){
+  const bins = [
+    { et:'0–2',     lo:0,   hi:2,    fail:true  },
+    { et:'2–3',     lo:2,   hi:3,    fail:true  },
+    { et:'3–3.5',   lo:3,   hi:3.5,  fail:false },
+    { et:'3.5–4',   lo:3.5, hi:4,    fail:false },
+    { et:'4–4.5',   lo:4,   hi:4.5,  fail:false },
+    { et:'4.5–5',   lo:4.5, hi:5.01, fail:false },
+  ];
+  const conteo = bins.map(b => defs.filter(d => d >= b.lo && d < b.hi).length);
+  const max = Math.max(1, ...conteo);
+
+  return `
+    <div class="card" style="margin-top:14px">
+      <div class="chart">
+        <div class="chart-title">Distribución de notas definitivas</div>
+        <div class="chart-sub">${defs.length} estudiante${defs.length===1?'':'s'} con las tres notas · rojo = por debajo de ${CONFIG.notaMinima.toFixed(1)}</div>
+        <div class="bars">
+          ${bins.map((b, i) => `
+            <div class="col ${conteo[i] === 0 ? 'zero' : b.fail ? 'fail' : ''}" title="${b.et}: ${conteo[i]} estudiante${conteo[i]===1?'':'s'}">
+              <span class="v">${conteo[i] || ''}</span>
+              <span class="b" style="height:${conteo[i] / max * 100}%"></span>
+            </div>`).join('')}
+        </div>
+        <div class="bars-x">${bins.map(b => `<span>${b.et}</span>`).join('')}</div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   9 · EXPORTACIÓN
+   ============================================================ */
+function descargar(nombre, contenido, tipo = 'text/csv;charset=utf-8'){
+  const blob = new Blob(['﻿' + contenido], { type: tipo });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const csvCampo = v => {
+  const s = String(v ?? '');
+  return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+const csvLinea = arr => arr.map(csvCampo).join(',');
+
+function exportarAsistencia(claseId){
+  const cl = CONFIG.clases.find(c => c.id === claseId);
+  const alumnos = rosterDe(cl);
+  const claves = Object.keys(ASIST[cl.id] || {}).sort();
+  if(!alumnos.length || !claves.length){ toast('No hay asistencia para exportar'); return; }
+
+  const fechas = claves.map(k => {
+    const [f, si] = k.split('#');
+    const s = cl.sesiones[Number(si)];
+    return fechaCorta(parseISO(f)) + (s ? ' ' + s.horaInicio : '');
+  });
+
+  const lineas = [csvLinea(['Código','Estudiante', ...fechas, 'Presentes','Tardes','Excusas','Fallas','% Asistencia'])];
+  alumnos.forEach(a => {
+    const r = resumenAlumno(cl, a.codigo);
+    const marcas = claves.map(k => (ASIST[cl.id][k] || {})[a.codigo] || '');
+    lineas.push(csvLinea([a.codigo, a.nombre, ...marcas, r.P, r.T, r.E, r.A, (r.pct ?? '') + '%']));
+  });
+  lineas.push('');
+  lineas.push(csvLinea(['Leyenda:', 'P = Presente', 'T = Tarde', 'E = Excusa', 'A = Falla']));
+
+  descargar('asistencia_' + cl.codigo + '_' + toISO(new Date()) + '.csv', lineas.join('\n'));
+  toast('⬇️ Asistencia exportada');
+}
+
+function exportarNotas(claseId){
+  const cl = CONFIG.clases.find(c => c.id === claseId);
+  const alumnos = rosterDe(cl);
+  if(!alumnos.length){ toast('No hay notas para exportar'); return; }
+  const p = pesos();
+  const cab = CONFIG.cortes.map((c, i) => 'C' + c.numero + ' (' + Math.round(p[i]*100) + '%)');
+  const lineas = [csvLinea(['Código','Estudiante', ...cab, 'Definitiva','Estado'])];
+  alumnos.forEach(a => {
+    const d = definitiva(a.notas);
+    lineas.push(csvLinea([a.codigo, a.nombre, ...a.notas.map(n => n ?? ''),
+      d != null ? d.toFixed(2) : '',
+      d == null ? '' : d >= CONFIG.notaMinima ? 'Aprobado' : 'No aprobado']));
+  });
+  descargar('notas_' + cl.codigo + '_' + toISO(new Date()) + '.csv', lineas.join('\n'));
+  toast('⬇️ Notas exportadas');
+}
+
+function exportarTodo(){
+  const datos = { version: 3, fecha: new Date().toISOString(), CONFIG, ASIST, DIARIO, ROSTER };
+  descargar('respaldo_seguimiento_' + toISO(new Date()) + '.json',
+    JSON.stringify(datos, null, 2), 'application/json');
+  toast('⬇️ Respaldo descargado');
+}
+
+function importarTodo(){ $('#fileImport').click(); }
+$('#fileImport').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    try{
+      const d = JSON.parse(lector.result);
+      if(!d || !d.CONFIG) throw new Error('El archivo no tiene el formato esperado');
+      if(!confirm('Esto reemplazará la configuración, la asistencia y las notas guardadas en este navegador. ¿Continuar?')) return;
+      escribir(K_CFG, d.CONFIG);
+      escribir(K_ASIST, d.ASIST || {});
+      escribir(K_DIARIO, d.DIARIO || {});
+      escribir(K_ROSTER, d.ROSTER || {});
+      CONFIG = cargarConfig();
+      ASIST = leer(K_ASIST, {}); DIARIO = leer(K_DIARIO, {}); ROSTER = leer(K_ROSTER, {});
+      refrescarVista();
+      toast('✅ Respaldo restaurado');
+    }catch(err){ toast('⚠️ ' + err.message); }
+    finally{ e.target.value = ''; }
+  };
+  lector.readAsText(f);
+};
+
+function copiarEnlace(){
+  const url = location.href;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(url).then(() => toast('🔗 Enlace copiado')).catch(() => toast('📋 ' + url));
+  } else toast('📋 ' + url);
+}
+
+/* ============================================================
+   10 · CONFIGURACIÓN
+   ============================================================ */
+function filaSesionHTML(s){
+  return `
+  <div class="ses-row">
+    <select class="c-dia" aria-label="Día">
+      ${DIAS.slice(0,5).map((d, i) => `<option value="${i}" ${i === s.dia ? 'selected' : ''}>${d}</option>`).join('')}
+    </select>
+    <input type="time" class="c-ini" value="${esc(s.horaInicio)}" aria-label="Hora de inicio">
+    <input type="time" class="c-fin" value="${esc(s.horaFin)}" aria-label="Hora de fin">
+    <input class="c-aula" value="${esc(s.aula)}" placeholder="Aula" aria-label="Aula">
+    <input class="c-grupo" value="${esc(s.grupo || '')}" placeholder="Grupo" aria-label="Grupo">
+    <button type="button" class="ses-del" title="Eliminar sesión" aria-label="Eliminar sesión">✕</button>
+  </div>`;
+}
+
+function abrirConfig(){
+  $('#configBody').innerHTML = `
+    <div class="sect">Semestre</div>
+    <div class="fgrid">
+      <div class="field"><label>Nombre</label><input id="cfg-nombre" value="${esc(CONFIG.semestre.nombre)}"></div>
+      <div class="field"><label>Inicio (lunes)</label><input id="cfg-inicio" type="date" value="${esc(CONFIG.semestre.inicio)}"></div>
+      <div class="field"><label>Semanas</label><input id="cfg-semanas" type="number" min="1" max="30" value="${CONFIG.semestre.semanas}"></div>
+      <div class="field"><label>Nota mínima</label><input id="cfg-notamin" type="number" step="0.1" min="0" max="5" value="${CONFIG.notaMinima}"></div>
+      <div class="field"><label>Máx. fallas permitidas</label><input id="cfg-maxfallas" type="number" min="0" max="30" value="${CONFIG.maxFallas}"></div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Festivos</label>
+      <input id="cfg-festivos" value="${esc(CONFIG.semestre.festivos.join(', '))}">
+      <div class="help">Fechas AAAA-MM-DD separadas por coma. Las sesiones que caigan en estos días se excluyen del cronograma y de la asistencia.</div>
+    </div>
+
+    <div class="sect">Cortes y pesos</div>
+    <div class="fgrid">
+      ${CONFIG.cortes.map((c, i) => `
+        <div class="field">
+          <label>${esc(c.nombre)} — semana / peso %</label>
+          <div style="display:flex; gap:7px">
+            <input class="c-semana" data-i="${i}" type="number" min="1" max="30" value="${c.semana}" style="flex:1" aria-label="Semana del corte ${c.numero}">
+            <input class="c-peso" data-i="${i}" type="number" min="0" max="100" value="${c.peso}" style="flex:1" aria-label="Peso del corte ${c.numero}">
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="help" style="margin-top:6px">Los pesos se normalizan solos; ahora suman ${CONFIG.cortes.reduce((a,c) => a + Number(c.peso||0), 0)}%.</div>
+
+    <div class="sect">Clases</div>
+    ${CONFIG.clases.map((cl, i) => `
+      <div class="clase-edit" data-id="${cl.id}">
+        <h4><span class="dot" style="background:${colorClase(cl)}"></span>${esc(cl.nombre)}</h4>
+        <div class="fgrid">
+          <div class="field"><label>Nombre</label><input class="c-nombre" value="${esc(cl.nombre)}"></div>
+          <div class="field"><label>Código</label><input class="c-codigo" value="${esc(cl.codigo)}"></div>
+          <div class="field"><label>Color (claro)</label><input class="c-color" type="color" value="${esc(cl.color)}"></div>
+          <div class="field"><label>Color (oscuro)</label><input class="c-colord" type="color" value="${esc(cl.colorDark || cl.color)}"></div>
+          <div class="field"><label>gid de la pestaña</label><input class="c-gid" value="${esc(cl.gid || '')}" placeholder="0"></div>
+        </div>
+        <label class="ses-label">Sesiones semanales — día · inicio · fin · aula · grupo</label>
+        <div class="ses-list">${cl.sesiones.map(filaSesionHTML).join('')}</div>
+        <button type="button" class="btn btn-ghost ses-add" style="font-size:12.5px">➕ Agregar sesión</button>
+      </div>`).join('')}
+
+    <div class="sect">Google Sheets</div>
+    <div class="field">
+      <label>ID de la hoja — recomendado</label>
+      <input id="cfg-hojaid" value="${esc(CONFIG.sheets.hojaId || '')}" placeholder="1AbC…xyz  (o pega la URL completa)">
+      <div class="help">
+        Abre tu hoja normalmente y copia la parte larga de la URL entre
+        <code>/spreadsheets/d/</code> y <code>/edit</code>. Puedes pegar la URL entera: se recorta sola.<br>
+        Comparte además la hoja como <b>«Cualquiera con el enlace · Lector»</b>.
+        Con este dato las notas se leen de forma directa y fiable, incluso abriendo
+        el archivo con doble clic.
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Documento publicado — respaldo</label>
+      <input id="cfg-doc" value="${esc(CONFIG.sheets.docPub || '')}" placeholder="2PACX-1v…">
+      <div class="help">
+        Parte que sigue a <b>/spreadsheets/d/e/</b> en el enlace de
+        <b>Archivo → Compartir → Publicar en la web</b>. Solo se usa si el campo anterior está vacío;
+        hoy Google redirige ese enlace sin cabecera CORS y el navegador puede bloquearlo.
+      </div>
+    </div>
+    <div class="note info" style="margin-top:12px">
+      🔒 La asistencia y los temas dictados se guardan <b>solo en este navegador</b>.
+      Usa <b>Descargar respaldo</b> (al pie de la página) para conservarlos o pasarlos a otro equipo.
+    </div>`;
+
+  $('#configModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarConfig(){
+  $('#configModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function guardarDesdeModal(){
+  const ini = $('#cfg-inicio').value.trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(ini)) CONFIG.semestre.inicio = ini;
+  CONFIG.semestre.nombre  = $('#cfg-nombre').value.trim() || CONFIG.semestre.nombre;
+  CONFIG.semestre.semanas = Math.min(30, Math.max(1, parseInt($('#cfg-semanas').value) || 17));
+  CONFIG.semestre.festivos = $('#cfg-festivos').value.split(',')
+    .map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
+  CONFIG.notaMinima = Math.min(5, Math.max(0, parseFloat($('#cfg-notamin').value) || 3));
+  CONFIG.maxFallas  = Math.max(0, parseInt($('#cfg-maxfallas').value) || 0);
+
+  $$('.c-semana').forEach(inp => {
+    const c = CONFIG.cortes[+inp.dataset.i];
+    if(c) c.semana = Math.min(CONFIG.semestre.semanas, Math.max(1, parseInt(inp.value) || c.semana));
+  });
+  $$('.c-peso').forEach(inp => {
+    const c = CONFIG.cortes[+inp.dataset.i];
+    if(c) c.peso = Math.max(0, parseFloat(inp.value) || 0);
+  });
+
+  $$('.clase-edit').forEach(box => {
+    const cl = CONFIG.clases.find(c => c.id === box.dataset.id);
+    if(!cl) return;
+    cl.nombre    = box.querySelector('.c-nombre').value.trim() || cl.nombre;
+    cl.codigo    = box.querySelector('.c-codigo').value.trim() || cl.codigo;
+    cl.color     = box.querySelector('.c-color').value  || cl.color;
+    cl.colorDark = box.querySelector('.c-colord').value || cl.colorDark;
+    cl.gid       = box.querySelector('.c-gid').value.trim();
+
+    const nuevas = $$('.ses-row', box).map(r => ({
+      dia:        parseInt(r.querySelector('.c-dia').value) || 0,
+      horaInicio: r.querySelector('.c-ini').value || '07:00',
+      horaFin:    r.querySelector('.c-fin').value || '09:00',
+      aula:       r.querySelector('.c-aula').value.trim() || '—',
+      grupo:      r.querySelector('.c-grupo').value.trim() || 'Teoría',
+    })).filter(s => horaMin(s.horaFin) > horaMin(s.horaInicio));
+
+    if(nuevas.length) cl.sesiones = nuevas;
+    else toast('⚠️ ' + cl.nombre + ': se conservaron las sesiones (la hora de fin debe ser posterior a la de inicio)');
+  });
+
+  /* Ambos campos aceptan la URL completa y se quedan solo con el identificador */
+  CONFIG.sheets.hojaId = $('#cfg-hojaid').value.trim()
+    .replace(/^.*\/spreadsheets\/d\/(?!e\/)/, '').replace(/[/?#].*$/, '');
+  CONFIG.sheets.docPub = $('#cfg-doc').value.trim()
+    .replace(/^.*\/spreadsheets\/d\/e\//, '').replace(/[/?#].*$/, '');
+
+  guardarConfig();
+  cerrarConfig();
+  refrescarVista();
+  toast('✅ Configuración guardada');
+}
+
+function resetConfig(){
+  if(!confirm('Se restablecerán el horario y los ajustes a los valores originales.\n\nLa ASISTENCIA y los TEMAS registrados NO se borran.\n\n¿Continuar?')) return;
+  localStorage.removeItem(K_CFG);
+  CONFIG = cargarConfig();
+  cerrarConfig();
+  refrescarVista();
+  toast('↺ Configuración restablecida');
+}
+
+/* Añadir / eliminar filas de sesión dentro del modal */
+$('#configBody').addEventListener('click', e => {
+  const add = e.target.closest('.ses-add');
+  if(add){
+    const lista = add.closest('.clase-edit').querySelector('.ses-list');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = filaSesionHTML({ dia: 0, horaInicio: '08:00', horaFin: '10:00', aula: '', grupo: 'Teoría' });
+    lista.appendChild(tmp.firstElementChild);
+    return;
+  }
+  const del = e.target.closest('.ses-del');
+  if(del){
+    const lista = del.closest('.ses-list');
+    if(lista.querySelectorAll('.ses-row').length <= 1){ toast('Cada clase necesita al menos una sesión'); return; }
+    del.closest('.ses-row').remove();
+  }
+});
+
+/* ============================================================
+   11 · ARRANQUE
+   ============================================================ */
+$('#btnConfig').onclick     = abrirConfig;
+$('#btnCerrarCfg').onclick  = cerrarConfig;
+$('#btnGuardarCfg').onclick = guardarDesdeModal;
+$('#btnReset').onclick      = resetConfig;
+$('#btnTema').onclick       = alternarTema;
+$('#configModal').addEventListener('click', e => { if(e.target === e.currentTarget) cerrarConfig(); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#configModal').classList.contains('hidden')) cerrarConfig();
+});
+
+aplicarTema(document.documentElement.dataset.theme);
+$('#topSemestre').textContent = 'Semestre ' + CONFIG.semestre.nombre;
+construirNav();
+renderSemana();
+
+/* Precarga silenciosa de las listas para que la asistencia funcione desde el primer clic */
+CONFIG.clases.forEach(cl => {
+  if(!rosterDe(cl).length) cargarDesdeSheet(cl).then(() => {
+    if(vistaActual === 'semana') renderTiles();
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>
