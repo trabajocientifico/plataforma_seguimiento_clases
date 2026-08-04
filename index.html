@@ -206,6 +206,14 @@ input,select,textarea{font-family:inherit}
 .tt-block .b-meta{font-size:9.5px; opacity:.9; margin-top:2px; line-height:1.25}
 .tt-block .b-time{font-size:9.5px; opacity:.88; margin-top:auto; font-weight:650; padding-top:3px}
 .tt-block.ahora{outline:2px solid var(--ink); outline-offset:1px}
+/* Sesión que cae en festivo: atenuada, tachada y con rayado — nunca solo el color */
+.tt-block.festivo{
+  opacity:.5; cursor:default;
+  background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 5px, transparent 5px 10px);
+}
+.tt-block.festivo .b-name, .tt-block.festivo .b-time{text-decoration:line-through}
+.tt-block.festivo .b-meta{opacity:1; font-weight:700}
+.tt-block.festivo:hover{filter:none; opacity:.72}
 .now-line{position:absolute; left:0; right:0; height:0; border-top:2px solid var(--critical); z-index:6; pointer-events:none}
 .now-line::before{content:''; position:absolute; left:-1px; top:-4px; width:7px; height:7px; border-radius:50%; background:var(--critical)}
 .legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; align-items:center}
@@ -567,24 +575,24 @@ const CONFIG_BASE = {
       id: "c1", nombre: "PROFUNDIZACIÓN III", codigo: "171906",
       color: "#2a78d6", colorDark: "#3987e5", gid: "1609078409",
       sesiones: [
-        { dia: 0, horaInicio: "08:00", horaFin: "10:00", aula: "B21-1", grupo: "G.1 Teoría" },
-        { dia: 3, horaInicio: "06:00", horaFin: "08:00", aula: "B17-3", grupo: "G.1 Teoría" },
+        { dia: 0, horaInicio: "08:00", horaFin: "10:00", aula: "B21-1 (2)", grupo: "G.1 Teoría" },
+        { dia: 3, horaInicio: "06:00", horaFin: "08:00", aula: "B17-3 (42)", grupo: "G.1 Teoría" },
       ],
     },
     {
       id: "c2", nombre: "PROFUNDIZACIÓN I", codigo: "9706",
       color: "#1baf7a", colorDark: "#199e70", gid: "0",
       sesiones: [
-        { dia: 0, horaInicio: "12:00", horaFin: "14:00", aula: "B2-1", grupo: "G.2 Teoría" },
-        { dia: 2, horaInicio: "12:00", horaFin: "14:00", aula: "E7-1", grupo: "G.2 Teoría" },
+        { dia: 0, horaInicio: "12:00", horaFin: "14:00", aula: "B2-1 (11)", grupo: "G.2 Teoría" },
+        { dia: 2, horaInicio: "12:00", horaFin: "14:00", aula: "E7-1 (ANT GIM)", grupo: "G.2 Teoría" },
       ],
     },
     {
       id: "c3", nombre: "PROFUNDIZACIÓN II", codigo: "171805",
       color: "#eb6834", colorDark: "#d95926", gid: "1664418686",
       sesiones: [
-        { dia: 2, horaInicio: "10:00", horaFin: "12:00", aula: "B12-3", grupo: "G.2 Teoría" },
-        { dia: 4, horaInicio: "12:00", horaFin: "14:00", aula: "B21-1", grupo: "G.2 Teoría" },
+        { dia: 2, horaInicio: "10:00", horaFin: "12:00", aula: "B12-3 (8)", grupo: "G.2 Teoría" },
+        { dia: 4, horaInicio: "12:00", horaFin: "14:00", aula: "B21-1 (2)", grupo: "G.2 Teoría" },
       ],
     },
     {
@@ -1035,24 +1043,27 @@ function renderHorario(){
     });
     const nCarriles = Math.max(1, carriles.length);
 
+    const festivo = esFestivo(fechaCol);
     items.forEach(it => {
-      const enCurso = !esFestivo(fechaCol) &&
+      const enCurso = !festivo &&
                       fechaHora(fechaCol, it.s.horaInicio) <= ahora &&
                       ahora < fechaHora(fechaCol, it.s.horaFin);
       const b = document.createElement('button');
-      b.className = 'tt-block' + (enCurso ? ' ahora' : '');
+      b.className = 'tt-block' + (enCurso ? ' ahora' : '') + (festivo ? ' festivo' : '');
       b.style.background = colorRelleno(it.cl);
       b.style.top    = y(it.ini) + 'px';
       b.style.height = Math.max(30, y(it.fin) - y(it.ini) - 3) + 'px';
       b.style.width  = `calc(${100 / nCarriles}% - 6px)`;
       b.style.left   = `calc(${it.carril * 100 / nCarriles}% + 3px)`;
-      if(esFestivo(fechaCol)) b.style.opacity = '.42';
+      /* Un festivo se marca con etiqueta y tachado, no solo atenuando el color */
       b.innerHTML = `
         <span class="b-code">${esc(it.cl.codigo)}</span>
         <span class="b-name">${esc(it.cl.nombre)}</span>
-        <span class="b-meta">${esc(it.s.grupo || '')} · ${esc(it.s.aula)}</span>
+        <span class="b-meta">${festivo ? '🏖️ Festivo · no hay clase' : esc(it.s.grupo || '') + ' · ' + esc(it.s.aula)}</span>
         <span class="b-time">${esc(it.s.horaInicio)} – ${esc(it.s.horaFin)}</span>`;
-      b.title = 'Abrir ' + it.cl.nombre;
+      b.title = festivo
+        ? it.cl.nombre + ' — cancelada por festivo (' + fechaLarga(fechaCol) + ')'
+        : 'Abrir ' + it.cl.nombre;
       b.onclick = () => mostrarVista(it.cl.id);
       col.appendChild(b);
     });
